@@ -1,4 +1,5 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import { API_URL } from '../../lib/api'
@@ -232,7 +233,7 @@ export default function JoinEvent() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="flex items-center justify-center py-16">
-          <p className="text-gray-700">Loading event...</p>
+          <Spinner label="Loading event..." />
         </div>
       </div>
     )

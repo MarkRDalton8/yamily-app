@@ -1,5 +1,7 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
 
+import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { API_URL } from '@/app/lib/api'
@@ -31,11 +33,11 @@ export default function AdminFeedbackPage() {
         const data = await response.json()
         setFeedback(data)
       } else {
-        alert('Failed to load feedback')
+        toast.error('Failed to load feedback')
       }
     } catch (err) {
       console.error('Error loading feedback:', err)
-      alert('Error loading feedback')
+      toast.error('Error loading feedback')
     } finally {
       setLoading(false)
     }
@@ -51,7 +53,7 @@ export default function AdminFeedbackPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600">Loading feedback...</p>
+        <Spinner label="Loading feedback..." />
       </div>
     )
   }

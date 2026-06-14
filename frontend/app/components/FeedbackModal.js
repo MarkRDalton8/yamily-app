@@ -1,5 +1,6 @@
 'use client'
 
+import { toast } from 'sonner'
 import { useState } from 'react'
 import { API_URL } from '@/app/lib/api'
 
@@ -17,7 +18,7 @@ export default function FeedbackModal({ isOpen, onClose }) {
     e.preventDefault()
 
     if (!message.trim()) {
-      alert('Please enter your feedback')
+      toast.error('Please enter your feedback')
       return
     }
 
@@ -52,11 +53,11 @@ export default function FeedbackModal({ isOpen, onClose }) {
         }, 2000)
       } else {
         const error = await response.json()
-        alert(`Failed to submit feedback: ${error.detail || 'Unknown error'}`)
+        toast.error(`Failed to submit feedback: ${error.detail || 'Unknown error'}`)
       }
     } catch (err) {
       console.error('Feedback error:', err)
-      alert('Error submitting feedback. Please try again.')
+      toast.error('Error submitting feedback. Please try again.')
     } finally {
       setSubmitting(false)
     }

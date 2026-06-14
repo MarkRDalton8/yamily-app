@@ -1,9 +1,10 @@
 'use client'
+import Spinner from '../components/Spinner'
 // IMPORTS - Tools and components we need
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '../components/Navbar'
-import { API_URL } from '../lib/api'
+import { API_URL, setAuth } from '../lib/api'
 
 // Inner component that uses useSearchParams
 function LoginForm() {
@@ -25,13 +26,6 @@ function LoginForm() {
   
   // STATE - Track success message (shown after registration)
   const [successMessage, setSuccessMessage] = useState('')
-  
-  // STATE - Track debug token for display
-  const [debugToken, setDebugToken] = useState('')
-  
-  // STATE - Track localStorage values (prevents hydration errors)
-  const [storedToken, setStoredToken] = useState('')
-  const [storedUser, setStoredUser] = useState('')
 
   // EFFECT - Run once when component loads
   useEffect(() => {
@@ -39,10 +33,10 @@ function LoginForm() {
     if (searchParams.get('registered') === 'true') {
       setSuccessMessage('Account created! Please log in.')
     }
-    
-    // Load from localStorage after component mounts (browser only)
-    setStoredToken(localStorage.getItem('token') || '')
-    setStoredUser(localStorage.getItem('user') || '')
+    // Redirected here because the session expired / token was invalid
+    if (searchParams.get('expired') === '1') {
+      setError('Your session expired — please log in again.')
+    }
   }, [searchParams])
 
   // FUNCTION - Handle form submission
@@ -72,27 +66,9 @@ function LoginForm() {
         throw new Error(data.detail || 'Login failed')
       }
 
-      // Login successful - get the data
+      // Login successful - persist token + user via the centralized helper
       const data = await response.json()
-      
-      // Store token and user info in browser
-      localStorage.setItem('token', data.access_token)
-      localStorage.setItem('user', JSON.stringify({
-        id: data.user_id,
-        email: data.email,
-        name: data.name,
-        user_type: data.user_type || 'attendee'
-      }))
-
-      // Update state for debug display
-      setDebugToken(data.access_token)
-      setStoredToken(data.access_token)
-      setStoredUser(JSON.stringify({
-        id: data.user_id,
-        email: data.email,
-        name: data.name,
-        user_type: data.user_type || 'attendee'
-      }))
+      setAuth(data)
 
       // Redirect to My Events page
       router.push('/my-events')
@@ -171,44 +147,6 @@ function LoginForm() {
             </a>
           </p>
         </div>
-
-        {/* DEBUG PANEL - Only shows in development */}
-        {process.env.NODE_ENV === 'development' && (
-          <div className="max-w-md mx-auto mt-8 p-4 bg-gray-800 text-white rounded-lg">
-          <h3 className="text-xl font-bold mb-4">🔍 Debug Info</h3>
-          
-          <div className="mb-4">
-            <strong>Form Data:</strong>
-            <pre className="bg-gray-900 p-2 rounded mt-2 text-sm overflow-x-auto">
-              {JSON.stringify(formData, null, 2)}
-            </pre>
-          </div>
-          
-          <div className="mb-4">
-            <strong>JWT Token:</strong>
-            <pre className="bg-gray-900 p-2 rounded mt-2 text-xs overflow-x-auto break-all">
-              {debugToken || storedToken || 'Not logged in yet'}
-            </pre>
-          </div>
-          
-          <div>
-            <strong>User Info:</strong>
-            <pre className="bg-gray-900 p-2 rounded mt-2 text-sm overflow-x-auto">
-              {storedUser || 'Not logged in yet'}
-            </pre>
-          </div>
-          
-          {(debugToken || storedToken) && (
-            <a 
-              href={`https://jwt.io/#debugger-io?token=${debugToken || storedToken}`}
-              target="_blank"
-              className="block mt-4 text-center bg-blue-600 px-4 py-2 rounded hover:bg-blue-700"
-            >
-              🔗 Open in JWT.io
-            </a>
-          )}
-          </div>
-        )}  {/* End debug panel conditional */}
       </div>
     </div>
   )
@@ -219,7 +157,7 @@ export default function Login() {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-700">Loading...</p>
+        <Spinner label="Loading..." />
       </div>
     }>
       <LoginForm />

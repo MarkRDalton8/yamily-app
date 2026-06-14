@@ -1,4 +1,5 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
 // IMPORTS - Tools and components we need
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -161,7 +162,7 @@ export default function SubmitReview() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="max-w-3xl mx-auto py-12 px-4 text-center">
-          <p className="text-gray-600">Loading event details...</p>
+          <Spinner label="Loading event details..." />
         </div>
       </div>
     )

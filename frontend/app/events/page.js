@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 // IMPORTS - Tools and components we need
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -364,7 +365,7 @@ export default function Events() {
                 onClick={() => {
                   const link = `${window.location.origin}/join/${createdEvent.invite_code}`
                   navigator.clipboard.writeText(link)
-                  alert('Link copied to clipboard!')
+                  toast.success('Link copied to clipboard!')
                 }}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors font-medium whitespace-nowrap"
               >

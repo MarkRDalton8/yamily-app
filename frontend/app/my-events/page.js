@@ -1,4 +1,6 @@
 'use client'
+import Spinner from '../components/Spinner'
+import { toast } from 'sonner'
 // IMPORTS - Tools and components we need
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -93,7 +95,7 @@ export default function MyEvents() {
       localStorage.setItem('user', JSON.stringify(updatedUser))
       setUserType('host')
       setUser(updatedUser)
-      alert("You're now a host! Time to create some events. 🎊")
+      toast.success("You're now a host! Time to create some events. 🎊")
 
     } catch (err) {
       setError(err.message)
@@ -105,7 +107,7 @@ export default function MyEvents() {
     const inviteUrl = `${window.location.origin}/join/${inviteCode}`
     navigator.clipboard.writeText(inviteUrl).then(() => {
       // Could add a toast notification here later
-      alert('Invite link copied to clipboard!')
+      toast.success('Invite link copied to clipboard!')
     }).catch(err => {
       console.error('Failed to copy:', err)
     })
@@ -114,7 +116,7 @@ export default function MyEvents() {
   // FUNCTION - Copy just the invite code to clipboard
   const copyInviteCode = (inviteCode) => {
     navigator.clipboard.writeText(inviteCode).then(() => {
-      alert('Invite code copied to clipboard!')
+      toast.success('Invite code copied to clipboard!')
     }).catch(err => {
       console.error('Failed to copy:', err)
     })
@@ -151,7 +153,7 @@ export default function MyEvents() {
         {/* Loading state */}
         {loading ? (
           <div className="text-center py-12">
-            <p className="text-gray-700">Loading your events...</p>
+            <Spinner label="Loading your events..." />
           </div>
         ) : (
           <>

@@ -1,4 +1,6 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
+import { toast } from 'sonner'
 // IMPORTS - Tools and components we need
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
@@ -62,7 +64,7 @@ export default function EventDetail() {
       // Token expired - clear and redirect to login
       localStorage.removeItem('token')
       localStorage.removeItem('user')
-      alert('Your session expired. Please log in again.')
+      toast.error('Your session expired. Please log in again.')
       router.push('/login')
       return true
     }
@@ -169,13 +171,13 @@ export default function EventDetail() {
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Please select an image file')
+      toast.error('Please select an image file')
       return
     }
 
     // Validate size (5MB before compression)
     if (file.size > 5 * 1024 * 1024) {
-      alert('Image must be less than 5MB')
+      toast.error('Image must be less than 5MB')
       return
     }
 
@@ -283,7 +285,7 @@ export default function EventDetail() {
 
     // Updated validation - allow comment OR photo
     if (!newComment.trim() && !selectedPhoto) {
-      alert('Please add a comment or photo')
+      toast.error('Please add a comment or photo')
       return
     }
 
@@ -314,7 +316,7 @@ export default function EventDetail() {
         if (handleApiError(response)) return
         const error = await response.json()
         console.error('Server error:', error)
-        alert(`Failed to post: ${error.detail || 'Unknown error'}`)
+        toast.error(`Failed to post: ${error.detail || 'Unknown error'}`)
         return
       }
 
@@ -325,7 +327,7 @@ export default function EventDetail() {
       setPhotoPreview(null)   // Clear preview
     } catch (err) {
       console.error('Upload error:', err)
-      alert(`Error posting comment: ${err.message}`)
+      toast.error(`Error posting comment: ${err.message}`)
     } finally {
       setPostingComment(false)
     }
@@ -382,14 +384,14 @@ export default function EventDetail() {
       if (!response.ok) {
         if (handleApiError(response)) return
         const error = await response.json()
-        alert(error.detail || 'Failed to start event')
+        toast.error(error.detail || 'Failed to start event')
         return
       }
 
       setEventStatus('live')
-      alert('Event started! The Live Feed is now active. Let the chaos begin. 🎊')
+      toast.success('Event started! The Live Feed is now active. Let the chaos begin. 🎊')
     } catch (err) {
-      alert('Error starting event')
+      toast.error('Error starting event')
     } finally {
       setChangingStatus(false)
     }
@@ -412,14 +414,14 @@ export default function EventDetail() {
       if (!response.ok) {
         if (handleApiError(response)) return
         const error = await response.json()
-        alert(error.detail || 'Failed to end event')
+        toast.error(error.detail || 'Failed to end event')
         return
       }
 
       setEventStatus('ended')
-      alert('Event ended! Reviews are now open. Time for the truth. ✅')
+      toast.success('Event ended! Reviews are now open. Time for the truth. ✅')
     } catch (err) {
-      alert('Error ending event')
+      toast.error('Error ending event')
     } finally {
       setChangingStatus(false)
     }
@@ -454,12 +456,12 @@ export default function EventDetail() {
       if (!response.ok) {
         if (handleApiError(response)) return
         const error = await response.json()
-        alert(error.detail || 'Failed to generate AI review')
+        toast.error(error.detail || 'Failed to generate AI review')
         return
       }
 
       await response.json()
-      alert(`AI review generated! ${finalName} has shared their thoughts. 🤖`)
+      toast.success(`AI review generated! ${finalName} has shared their thoughts. 🤖`)
 
       // Close modal and reset
       setShowAIModal(false)
@@ -469,7 +471,7 @@ export default function EventDetail() {
       // Reload reviews to show new AI review
       loadEventAndReviews()
     } catch (err) {
-      alert('Error generating AI review')
+      toast.error('Error generating AI review')
       console.error(err)
     } finally {
       setGeneratingAI(false)
@@ -526,7 +528,7 @@ export default function EventDetail() {
       <div className="min-h-screen bg-gray-50">
         <Navbar />
         <div className="max-w-4xl mx-auto py-12 px-4 text-center">
-          <p className="text-gray-700">Loading event...</p>
+          <Spinner label="Loading event..." />
         </div>
       </div>
     )
@@ -1070,7 +1072,7 @@ export default function EventDetail() {
 
             {/* Enhanced comments feed */}
             {loadingComments ? (
-              <div className="text-center py-8 text-gray-700">Loading feed...</div>
+              <Spinner label="Loading feed..." />
             ) : comments.length === 0 ? (
               <div className="text-center py-12 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
                 <p className="text-gray-700 text-lg mb-2">No comments yet</p>

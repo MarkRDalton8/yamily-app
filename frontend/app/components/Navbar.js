@@ -2,36 +2,46 @@
 // IMPORTS - Tools we need
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import { getUser, clearAuth, refreshSession } from '../lib/api'
 
 export default function Navbar() {
   // ROUTING - Navigate between pages and get current path
   const router = useRouter()
   const pathname = usePathname()
-  
+
   // STATE - Track logged-in user and user type
   const [user, setUser] = useState(null)
   const [userType, setUserType] = useState('attendee')
 
   // EFFECT - Check if user is logged in when navbar loads or route changes
   useEffect(() => {
-    const storedUser = localStorage.getItem('user')
-    if (storedUser) {
-      const userData = JSON.parse(storedUser)
+    const userData = getUser()
+    if (userData) {
       setUser(userData)
       setUserType(userData.user_type || 'attendee')
+    } else {
+      setUser(null)
     }
   }, [pathname]) // Re-check when route changes
 
+  // EFFECT - Sliding session: refresh the token once on app load so active
+  // users keep a rolling window and aren't abruptly logged out.
+  useEffect(() => {
+    refreshSession().then((ok) => {
+      if (ok) {
+        const refreshed = getUser()
+        if (refreshed) {
+          setUser(refreshed)
+          setUserType(refreshed.user_type || 'attendee')
+        }
+      }
+    })
+  }, [])
+
   // FUNCTION - Handle logout
   const handleLogout = () => {
-    // Clear stored user data
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    
-    // Update state
+    clearAuth()
     setUser(null)
-    
-    // Redirect to home page
     router.push('/')
   }
 

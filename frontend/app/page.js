@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import FeedbackModal from './components/FeedbackModal'
+import SupportSection from './components/SupportSection'
 
 export default function HomePage() {
   const [showFeedback, setShowFeedback] = useState(false)
@@ -154,6 +155,9 @@ export default function HomePage() {
           </Link>
         </div>
       </div>
+
+      {/* Support / donations */}
+      <SupportSection variant="full" />
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 py-8 mt-16 sm:mt-20">

@@ -1,5 +1,7 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
 
+import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { API_URL } from '@/app/lib/api'
@@ -37,11 +39,11 @@ export default function AdminEventsPage() {
         const data = await response.json()
         setEvents(data)
       } else {
-        alert('Failed to load events')
+        toast.error('Failed to load events')
       }
     } catch (err) {
       console.error('Error loading events:', err)
-      alert('Error loading events')
+      toast.error('Error loading events')
     } finally {
       setLoading(false)
     }
@@ -65,11 +67,11 @@ export default function AdminEventsPage() {
         setEventToDelete(null)
       } else {
         const error = await response.json()
-        alert(`Failed to delete event: ${error.detail || 'Unknown error'}`)
+        toast.error(`Failed to delete event: ${error.detail || 'Unknown error'}`)
       }
     } catch (err) {
       console.error('Error deleting event:', err)
-      alert('Error deleting event')
+      toast.error('Error deleting event')
     } finally {
       setDeleting(false)
     }
@@ -108,7 +110,7 @@ export default function AdminEventsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600">Loading events...</p>
+        <Spinner label="Loading events..." />
       </div>
     )
   }

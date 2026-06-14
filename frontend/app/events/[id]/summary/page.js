@@ -1,9 +1,11 @@
 'use client'
+import Spinner from '@/app/components/Spinner'
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { API_URL } from '@/app/lib/api'
 import Link from 'next/link'
+import SupportSection from '@/app/components/SupportSection'
 
 export default function EventSummaryPage() {
   const params = useParams()
@@ -42,7 +44,7 @@ export default function EventSummaryPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-600">Loading event recap...</p>
+        <Spinner label="Loading event recap..." />
       </div>
     )
   }
@@ -60,9 +62,17 @@ export default function EventSummaryPage() {
     )
   }
 
-  // Get categories with their colors for display
+  // Full, literal class strings so Tailwind can detect them at build time
+  // (dynamic `bg-${color}-600` strings are never compiled and render unstyled).
   const categoryColors = [
-    'blue', 'purple', 'green', 'orange', 'pink', 'indigo', 'red', 'yellow'
+    { bar: 'bg-blue-600', bg: 'bg-blue-50', text: 'text-blue-600' },
+    { bar: 'bg-purple-600', bg: 'bg-purple-50', text: 'text-purple-600' },
+    { bar: 'bg-green-600', bg: 'bg-green-50', text: 'text-green-600' },
+    { bar: 'bg-orange-600', bg: 'bg-orange-50', text: 'text-orange-600' },
+    { bar: 'bg-pink-600', bg: 'bg-pink-50', text: 'text-pink-600' },
+    { bar: 'bg-indigo-600', bg: 'bg-indigo-50', text: 'text-indigo-600' },
+    { bar: 'bg-red-600', bg: 'bg-red-50', text: 'text-red-600' },
+    { bar: 'bg-yellow-600', bg: 'bg-yellow-50', text: 'text-yellow-600' },
   ]
 
   return (
@@ -159,7 +169,7 @@ export default function EventSummaryPage() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-3">
                       <div
-                        className={`bg-${color}-600 h-3 rounded-full`}
+                        className={`${color.bar} h-3 rounded-full`}
                         style={{ width: `${(avgValue / 5) * 100}%` }}
                       />
                     </div>
@@ -218,9 +228,9 @@ export default function EventSummaryPage() {
                     {review.ratings && Object.entries(review.ratings).map(([categoryName, rating], index) => {
                       const color = categoryColors[index % categoryColors.length]
                       return (
-                        <div key={categoryName} className={`text-center py-2 bg-${color}-50 rounded`}>
+                        <div key={categoryName} className={`text-center py-2 ${color.bg} rounded`}>
                           <div className="text-xs text-gray-600 mb-1">{categoryName}</div>
-                          <div className={`font-bold text-${color}-600`}>
+                          <div className={`font-bold ${color.text}`} aria-label={`${rating} out of 5`}>
                             {'⭐'.repeat(rating)}
                           </div>
                         </div>
@@ -297,6 +307,9 @@ export default function EventSummaryPage() {
             Get Started Free
           </Link>
         </div>
+
+        {/* Support / donations */}
+        <SupportSection variant="compact" />
       </div>
     </div>
   )
