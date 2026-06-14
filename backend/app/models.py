@@ -18,6 +18,7 @@ class User(Base):
     name = Column(String, nullable=False)
     hashed_password = Column(String, nullable=False)
     user_type = Column(String, default="attendee", nullable=False)  # "attendee" or "host"
+    is_admin = Column(Boolean, default=False, nullable=False)  # Gates /admin/* endpoints
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     
     # Relationships
@@ -116,6 +117,11 @@ class EventGuest(Base):
     event = relationship("Event")
     user = relationship("User")
 
+    # One guest record per user per event (prevents duplicate joins / vote-count corruption)
+    __table_args__ = (
+        UniqueConstraint('event_id', 'user_id', name='unique_event_guest'),
+    )
+
 class ExpectedGuest(Base):
     __tablename__ = "expected_guests"
 
@@ -165,6 +171,11 @@ class ReviewVote(Base):
     # Relationships
     review = relationship("Review")
     user = relationship("User")
+
+    # One vote per user per review (prevents duplicate-vote corruption)
+    __table_args__ = (
+        UniqueConstraint('review_id', 'user_id', name='unique_review_vote'),
+    )
 
 
 class EventComment(Base):

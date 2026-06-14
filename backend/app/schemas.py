@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, field_validator
 from datetime import datetime
 from typing import Optional, List, Dict
 
@@ -10,6 +10,17 @@ class UserCreate(BaseModel):
     invite_code: Optional[str] = None  # For auto-join on registration
     display_name: Optional[str] = None  # Pseudonym for auto-join
     user_type: Optional[str] = "attendee"  # "attendee" or "host", defaults to attendee
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters long")
+        if v.lower() == v or v.upper() == v:
+            # require at least some mix (a letter-case change or a digit)
+            if not any(c.isdigit() for c in v):
+                raise ValueError("Password must include a number or mixed case")
+        return v
 
 class UserResponse(BaseModel):
     id: int
@@ -115,6 +126,14 @@ class ReviewCreate(BaseModel):
     review_text: str
     memorable_moments: str
     tags: List[str] = []
+
+    @field_validator("ratings")
+    @classmethod
+    def ratings_in_range(cls, v: Dict[str, int]) -> Dict[str, int]:
+        for category, score in v.items():
+            if not isinstance(score, int) or score < 1 or score > 5:
+                raise ValueError(f"Rating for '{category}' must be an integer from 1 to 5")
+        return v
 
 class ReviewResponse(BaseModel):
     id: int

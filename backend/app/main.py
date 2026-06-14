@@ -3,13 +3,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI, Depends, HTTPException, Request
+import secrets as _secrets
+from fastapi import FastAPI, Depends, HTTPException, Request, Header
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 from app.database import engine, get_db
 from app import models, schemas, auth
-from app.auth import get_current_user, oauth2_scheme, SECRET_KEY, ALGORITHM
+from app.auth import get_current_user, require_admin, oauth2_scheme, SECRET_KEY, ALGORITHM
 from fastapi.middleware.cors import CORSMiddleware
 from jose import jwt
 from app.ai_personas import get_persona_prompt
@@ -18,8 +19,11 @@ from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
 import random
 
-# Create the database tables
-models.Base.metadata.create_all(bind=engine)
+# In development we auto-create tables for convenience. In production the schema
+# is owned by Alembic migrations (`alembic upgrade head`), so we don't create_all
+# there (avoids drift / an unstamped alembic_version).
+if os.getenv("APP_ENV", "development") != "production":
+    models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Yamily API", version="1.0.0")
 
@@ -31,9 +35,18 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
     allow_credentials=True,
-    allow_methods=["*"],  # Allow all methods (GET, POST, etc.)
-    allow_headers=["*"],  # Allow all headers
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Cron-Secret"],
 )
+
+# Rate limiting (brute-force protection on auth endpoints)
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
+
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 def get_current_user_optional(
@@ -58,7 +71,7 @@ def get_current_user_optional(
             return None
         user = db.query(models.User).filter(models.User.email == email).first()
         return user
-    except:
+    except JWTError:
         return None
 
 
@@ -70,13 +83,10 @@ def root():
 def health_check():
     return {"status": "healthy", "service": "yamily-api"}
 
-@app.get("/test")
-def test_endpoint():
-    return {"message": "I just created this endpoint to test deployment!", "cool": True}
-
 # User registration endpoint
 @app.post("/register", response_model=schemas.UserResponse)
-def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+@limiter.limit("5/minute")
+def register_user(request: Request, user: schemas.UserCreate, db: Session = Depends(get_db)):
     """Register a new user with optional auto-join to event"""
     # Check if user already exists
     existing_user = db.query(models.User).filter(models.User.email == user.email).first()
@@ -791,7 +801,10 @@ def create_ai_review(
     try:
         review_data = generate_ai_review(system_prompt)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to generate AI review: {str(e)}")
+        # Log details server-side; return a generic message (don't leak provider
+        # URLs / partial keys / internals to the client).
+        print(f"[ai-review] generation failed for event {event_id}: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate AI review")
 
     # Validate ratings match categories
     expected_categories = {cat.category_name for cat in categories}
@@ -836,34 +849,47 @@ def create_ai_review(
 #login endpoint
 from fastapi.security import OAuth2PasswordRequestForm
 
-@app.post("/login")
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-   """Login and get access token"""
-    # Find user by email
-   user = db.query(models.User).filter(models.User.email == form_data.username).first()
-    
-    # Check if user exists and password is correct
-   if not user or not auth.verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code=401,
-            detail="Incorrect email or password"
-        )
-    
-    # Create access token with 7-day expiration
-   from datetime import timedelta
-   access_token = auth.create_access_token(
-       data={"sub": user.email, "user_id": user.id, "name": user.name},
-       expires_delta=timedelta(days=7)
-   )
 
-   return {
+def _token_response(user: models.User) -> dict:
+    """Build the standard auth payload (token + user info) for a user."""
+    access_token = auth.create_access_token(
+        data={"sub": user.email, "user_id": user.id, "name": user.name},
+    )
+    return {
         "access_token": access_token,
         "token_type": "bearer",
         "user_id": user.id,
         "email": user.email,
         "name": user.name,
-        "user_type": user.user_type
+        "user_type": user.user_type,
     }
+
+
+@app.post("/login")
+@limiter.limit("10/minute")
+def login(request: Request, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Login and get access token"""
+    # Find user by email
+    user = db.query(models.User).filter(models.User.email == form_data.username).first()
+
+    # Check if user exists and password is correct
+    if not user or not auth.verify_password(form_data.password, user.hashed_password):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect email or password"
+        )
+
+    return _token_response(user)
+
+
+@app.post("/refresh")
+def refresh_token(current_user: models.User = Depends(get_current_user)):
+    """Issue a fresh access token for a still-valid session (sliding session).
+
+    The frontend calls this on app load / periodically so active users keep a
+    rolling token and are not abruptly logged out at the 7-day boundary.
+    """
+    return _token_response(current_user)
 
 @app.post("/events/join", response_model=schemas.EventGuestResponse)
 def join_event(
@@ -1317,12 +1343,9 @@ def submit_feedback(
 @app.get("/admin/feedback")
 def get_all_feedback(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user)
+    current_user: models.User = Depends(require_admin)
 ):
-    """
-    Get all feedback submissions.
-    For now, any logged-in user can view. Add admin check later if needed.
-    """
+    """Get all feedback submissions. Admin only."""
     feedback_list = db.query(models.Feedback).order_by(
         models.Feedback.created_at.desc()
     ).all()
@@ -1455,12 +1478,9 @@ def get_event_summary(event_id: int, db: Session = Depends(get_db)):
 @app.get("/admin/events")
 def get_all_events_admin(
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user)
+    current_user: models.User = Depends(require_admin)
 ):
-    """
-    Admin endpoint: Get all events with comprehensive summary data.
-    For now, any logged-in user can access. Add admin check later if needed.
-    """
+    """Admin endpoint: Get all events with comprehensive summary data. Admin only."""
 
     # Get all events with host info
     events = db.query(models.Event).order_by(models.Event.event_date.desc()).all()
@@ -1560,16 +1580,26 @@ def get_all_events_admin(
 
 @app.post("/admin/process-ai-guests")
 def process_ai_guests_background_job(
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    x_cron_secret: Optional[str] = Header(None),
 ):
     """
     Background job endpoint: Process pending AI guest actions.
-    This should be called by a cron job every 10 minutes.
+    Called by a cron job every 10 minutes; authenticated via the CRON_SECRET
+    header (cron has no user token). Previously this was unauthenticated, so
+    anyone could trigger paid AI calls.
 
     Actions:
     1. Generate scheduled text comments
     2. Generate photo reactions for recent photos
     """
+    expected_secret = os.getenv("CRON_SECRET")
+    if (
+        not expected_secret
+        or not x_cron_secret
+        or not _secrets.compare_digest(x_cron_secret, expected_secret)
+    ):
+        raise HTTPException(status_code=401, detail="Invalid or missing cron secret")
 
     results = {
         "comments_generated": 0,
