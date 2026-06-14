@@ -1,8 +1,10 @@
 # Python
 backend/venv/
-backend/__pycache__/
-backend/*.pyc
+backend/.venv/
+**/__pycache__/
+*.pyc
 backend/yamily.db
+.pytest_cache/
 
 # Node.js
 frontend/node_modules/
