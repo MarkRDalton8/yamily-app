@@ -6,655 +6,352 @@ import { useRouter } from 'next/navigation'
 import Navbar from '../components/Navbar'
 import { API_URL } from '../lib/api'
 
+// AI personas (shown as selectable cards instead of a buried dropdown)
+const PERSONAS = [
+  { type: 'karen', emoji: '👵', label: 'Karen', blurb: 'Passive-aggressive Minnesota nice' },
+  { type: 'lightweight', emoji: '🍷', label: 'The Lightweight', blurb: 'Drunk & emotional by 8pm' },
+  { type: 'genz', emoji: '💀', label: 'Gen Z', blurb: 'Chaotic slang, roasts everyone' },
+  { type: 'oversharer', emoji: '🤐', label: 'The Oversharer', blurb: 'Way too much information' },
+  { type: 'planner', emoji: '📋', label: 'The Planner', blurb: 'Type-A control freak' },
+  { type: 'foodcritic', emoji: '🍽️', label: 'Food Critic', blurb: 'Gordon Ramsay energy' },
+  { type: 'dramadetector', emoji: '👀', label: 'Drama Detector', blurb: 'Notices every bit of tension' },
+]
+
+const STEPS = ['Basics', 'Guests', 'Ratings', 'Review']
+
 export default function Events() {
-  // ROUTING - Navigate between pages
   const router = useRouter()
-  
-  // STATE - Track if user is logged in
+
   const [user, setUser] = useState(null)
-  
-  // STATE - Track form inputs for creating event
+  const [step, setStep] = useState(1) // 1..4
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
     event_date: '',
     expected_guests: [],
-    ai_guests: [],  // AI personas to invite
+    ai_guests: [],
     categories: [
-      {
-        category_name: 'Food',
-        category_emoji: '🍽️',
-        display_order: 0,
-        scale_labels: {
-          "1": "Terrible",
-          "2": "Poor",
-          "3": "Good",
-          "4": "Great",
-          "5": "Amazing"
-        }
-      },
-      {
-        category_name: 'Drama',
-        category_emoji: '🎭',
-        display_order: 1,
-        scale_labels: {
-          "1": "Peaceful",
-          "2": "Minor Tension",
-          "3": "Awkward",
-          "4": "Arguments",
-          "5": "Jerry Springer"
-        }
-      },
-      {
-        category_name: 'Alcohol',
-        category_emoji: '🍷',
-        display_order: 2,
-        scale_labels: {
-          "1": "Dry",
-          "2": "Limited",
-          "3": "Available",
-          "4": "Flowing",
-          "5": "Open Bar"
-        }
-      },
-      {
-        category_name: 'Conversation',
-        category_emoji: '💬',
-        display_order: 3,
-        scale_labels: {
-          "1": "Awkward",
-          "2": "Small Talk",
-          "3": "Engaging",
-          "4": "Deep",
-          "5": "Unforgettable"
-        }
-      }
-    ]
+      { category_name: 'Food', category_emoji: '🍽️', display_order: 0, scale_labels: { "1": "Terrible", "2": "Poor", "3": "Good", "4": "Great", "5": "Amazing" } },
+      { category_name: 'Drama', category_emoji: '🎭', display_order: 1, scale_labels: { "1": "Peaceful", "2": "Minor Tension", "3": "Awkward", "4": "Arguments", "5": "Jerry Springer" } },
+      { category_name: 'Alcohol', category_emoji: '🍷', display_order: 2, scale_labels: { "1": "Dry", "2": "Limited", "3": "Available", "4": "Flowing", "5": "Open Bar" } },
+      { category_name: 'Conversation', category_emoji: '💬', display_order: 3, scale_labels: { "1": "Awkward", "2": "Small Talk", "3": "Engaging", "4": "Deep", "5": "Unforgettable" } },
+    ],
   })
 
-  // STATE - Track guest input field
   const [guestInput, setGuestInput] = useState('')
-
-  // STATE - Track AI guest inputs
   const [aiPersonaType, setAiPersonaType] = useState('karen')
   const [aiPersonaName, setAiPersonaName] = useState('')
-
-  // STATE - Track new category inputs
   const [newCategoryName, setNewCategoryName] = useState('')
   const [newCategoryEmoji, setNewCategoryEmoji] = useState('')
-  
-  // STATE - Track created event (to show invite code)
-  const [createdEvent, setCreatedEvent] = useState(null)
-  
-  // STATE - Track errors
-  const [error, setError] = useState('')
-  
-  // STATE - Track loading state
   const [loading, setLoading] = useState(false)
 
-  // EFFECT - Check if user is logged in when page loads
   useEffect(() => {
     const storedUser = localStorage.getItem('user')
     const token = localStorage.getItem('token')
-    
-    // If not logged in, redirect to login page
     if (!storedUser || !token) {
       router.push('/login')
       return
     }
-    
-    // Parse and store user info
     setUser(JSON.parse(storedUser))
   }, [router])
 
-  // FUNCTION - Handle event creation form submission
-  const handleCreateEvent = async (e) => {
-    e.preventDefault() // Prevent page reload
-    setError('') // Clear previous errors
-    setLoading(true) // Show loading state
-
+  // ── submit ──────────────────────────────────────────────────────────────
+  const handleCreateEvent = async () => {
+    setLoading(true)
     try {
       const token = localStorage.getItem('token')
-      
-      // Call backend to create event
       const response = await fetch(`${API_URL}/events`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}` // Send JWT token for auth
-        },
-        body: JSON.stringify(formData)
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify(formData),
       })
-
       if (!response.ok) {
         const data = await response.json()
         throw new Error(data.detail || 'Failed to create event')
       }
-
-      // Success! Get the created event with invite code
       const event = await response.json()
-      setCreatedEvent(event)
-
-      // Redirect to event detail page
+      toast.success('Event created! 🎉')
       router.push(`/events/${event.id}`)
-
-      // Clear the form
-      setFormData({
-        title: '',
-        description: '',
-        event_date: '',
-        expected_guests: [],
-        ai_guests: [],
-        categories: [
-          { category_name: 'Food', category_emoji: '🍽️', display_order: 0 },
-          { category_name: 'Drama', category_emoji: '🎭', display_order: 1 },
-          { category_name: 'Alcohol', category_emoji: '🍷', display_order: 2 },
-          { category_name: 'Conversation', category_emoji: '💬', display_order: 3 }
-        ]
-      })
-      setGuestInput('')
-      setAiPersonaName('')
-      setAiPersonaType('karen')
-      setNewCategoryName('')
-      setNewCategoryEmoji('')
     } catch (err) {
-      setError(err.message)
-    } finally {
+      toast.error(err.message)
       setLoading(false)
     }
   }
 
-  // FUNCTION - Add guest to list
+  // ── guests ──────────────────────────────────────────────────────────────
   const handleAddGuest = () => {
     if (guestInput.trim()) {
-      setFormData({
-        ...formData,
-        expected_guests: [...formData.expected_guests, guestInput.trim()]
-      })
+      setFormData({ ...formData, expected_guests: [...formData.expected_guests, guestInput.trim()] })
       setGuestInput('')
     }
   }
+  const handleRemoveGuest = (index) =>
+    setFormData({ ...formData, expected_guests: formData.expected_guests.filter((_, i) => i !== index) })
+  const handleGuestKeyPress = (e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddGuest() } }
 
-  // FUNCTION - Remove guest from list
-  const handleRemoveGuest = (index) => {
-    setFormData({
-      ...formData,
-      expected_guests: formData.expected_guests.filter((_, i) => i !== index)
-    })
-  }
-
-  // FUNCTION - Handle Enter key in guest input
-  const handleGuestKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault()
-      handleAddGuest()
-    }
-  }
-
-  // FUNCTION - Add AI guest to list
+  // ── AI guests ───────────────────────────────────────────────────────────
   const handleAddAIGuest = () => {
     if (aiPersonaName.trim()) {
-      setFormData({
-        ...formData,
-        ai_guests: [...formData.ai_guests, {
-          ai_persona_type: aiPersonaType,
-          ai_persona_name: aiPersonaName.trim()
-        }]
-      })
+      setFormData({ ...formData, ai_guests: [...formData.ai_guests, { ai_persona_type: aiPersonaType, ai_persona_name: aiPersonaName.trim() }] })
       setAiPersonaName('')
     }
   }
+  const handleRemoveAIGuest = (index) =>
+    setFormData({ ...formData, ai_guests: formData.ai_guests.filter((_, i) => i !== index) })
 
-  // FUNCTION - Remove AI guest from list
-  const handleRemoveAIGuest = (index) => {
-    setFormData({
-      ...formData,
-      ai_guests: formData.ai_guests.filter((_, i) => i !== index)
-    })
-  }
-
-  // FUNCTION - Add custom category
+  // ── categories ──────────────────────────────────────────────────────────
   const handleAddCategory = () => {
     if (newCategoryName.trim() && formData.categories.length < 8) {
       setFormData({
         ...formData,
-        categories: [
-          ...formData.categories,
-          {
-            category_name: newCategoryName.trim(),
-            category_emoji: newCategoryEmoji.trim() || '⭐',
-            display_order: formData.categories.length
-          }
-        ]
+        categories: [...formData.categories, { category_name: newCategoryName.trim(), category_emoji: newCategoryEmoji.trim() || '⭐', display_order: formData.categories.length }],
       })
       setNewCategoryName('')
       setNewCategoryEmoji('')
     }
   }
-
-  // FUNCTION - Remove category
   const handleRemoveCategory = (index) => {
     if (formData.categories.length > 2) {
-      setFormData({
-        ...formData,
-        categories: formData.categories
-          .filter((_, i) => i !== index)
-          .map((cat, i) => ({ ...cat, display_order: i }))
-      })
+      setFormData({ ...formData, categories: formData.categories.filter((_, i) => i !== index).map((cat, i) => ({ ...cat, display_order: i })) })
     }
   }
-
-  // FUNCTION - Update category name
   const handleUpdateCategoryName = (index, newName) => {
     const updated = [...formData.categories]
     updated[index] = { ...updated[index], category_name: newName }
     setFormData({ ...formData, categories: updated })
   }
-
-  // FUNCTION - Update category emoji
   const handleUpdateCategoryEmoji = (index, newEmoji) => {
     const updated = [...formData.categories]
     updated[index] = { ...updated[index], category_emoji: newEmoji }
     setFormData({ ...formData, categories: updated })
   }
-
-  // FUNCTION - Update category scale label
   const handleUpdateCategoryScale = (categoryIndex, ratingLevel, label) => {
     const updated = [...formData.categories]
-    if (!updated[categoryIndex].scale_labels) {
-      updated[categoryIndex].scale_labels = {}
-    }
+    if (!updated[categoryIndex].scale_labels) updated[categoryIndex].scale_labels = {}
     updated[categoryIndex].scale_labels[ratingLevel] = label
     setFormData({ ...formData, categories: updated })
   }
 
-  // FUNCTION - Reset to default categories
-  const handleResetCategories = () => {
-    setFormData({
-      ...formData,
-      categories: [
-        {
-          category_name: 'Food',
-          category_emoji: '🍽️',
-          display_order: 0,
-          scale_labels: {
-            "1": "Terrible",
-            "2": "Poor",
-            "3": "Good",
-            "4": "Great",
-            "5": "Amazing"
-          }
-        },
-        {
-          category_name: 'Drama',
-          category_emoji: '🎭',
-          display_order: 1,
-          scale_labels: {
-            "1": "Peaceful",
-            "2": "Minor Tension",
-            "3": "Awkward",
-            "4": "Arguments",
-            "5": "Jerry Springer"
-          }
-        },
-        {
-          category_name: 'Alcohol',
-          category_emoji: '🍷',
-          display_order: 2,
-          scale_labels: {
-            "1": "Dry",
-            "2": "Limited",
-            "3": "Available",
-            "4": "Flowing",
-            "5": "Open Bar"
-          }
-        },
-        {
-          category_name: 'Conversation',
-          category_emoji: '💬',
-          display_order: 3,
-          scale_labels: {
-            "1": "Awkward",
-            "2": "Small Talk",
-            "3": "Engaging",
-            "4": "Deep",
-            "5": "Unforgettable"
-          }
-        }
-      ]
-    })
+  // ── step navigation ───────────────────────────────────────────────────────
+  const canProceed = () => {
+    if (step === 1) return formData.title.trim() && formData.event_date
+    if (step === 3) return formData.categories.length >= 2 && formData.categories.every(c => c.category_name.trim())
+    return true
   }
-
-  // If not logged in yet, show nothing (will redirect)
-  if (!user) {
-    return null
+  const next = () => {
+    if (!canProceed()) {
+      toast.error(step === 1 ? 'Add a title and date to continue' : 'Add at least 2 named categories')
+      return
+    }
+    setStep(s => Math.min(s + 1, 4))
   }
+  const back = () => setStep(s => Math.max(s - 1, 1))
 
-  // RENDER - What user sees on screen
+  if (!user) return null
+
+  const inputCls = 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900'
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
-      
-      <div className="max-w-4xl mx-auto py-12 px-4">
-        {/* Page header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Events</h1>
-          <p className="text-gray-700">
-            Welcome back, {user.name}! Create a new event below.
-          </p>
-        </div>
+      <div className="max-w-3xl mx-auto py-10 px-4">
+        <h1 className="text-3xl font-bold text-gray-900 mb-1">Create an event</h1>
+        <p className="text-gray-600 mb-6">A few quick steps and you&apos;ll have an invite link to share.</p>
 
-        {/* Success message - Shows invite link after creating event */}
-        {createdEvent && (
-          <div className="bg-green-50 border border-green-200 p-6 rounded-lg mb-6">
-            <h2 className="text-2xl font-bold text-green-900 mb-2">
-              🎉 Event Created Successfully!
-            </h2>
-            <p className="text-gray-700 mb-3">
-              <strong>Event:</strong> {createdEvent.title}
-            </p>
-            <p className="text-gray-700 font-semibold mb-3">Share this link with your guests:</p>
-            <div className="flex gap-2 mb-3">
-              <input
-                type="text"
-                value={`${typeof window !== 'undefined' ? window.location.origin : ''}/join/${createdEvent.invite_code}`}
-                readOnly
-                className="flex-1 px-3 py-2 bg-white border rounded font-mono text-sm"
-              />
-              <button
-                onClick={() => {
-                  const link = `${window.location.origin}/join/${createdEvent.invite_code}`
-                  navigator.clipboard.writeText(link)
-                  toast.success('Link copied to clipboard!')
-                }}
-                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors font-medium whitespace-nowrap"
-              >
-                Copy Link
-              </button>
-            </div>
-            <p className="text-sm text-gray-700 mb-4">
-              Send this link via text or email to your guests!
-            </p>
-            <button
-              onClick={() => setCreatedEvent(null)}
-              className="text-green-700 hover:text-green-900 underline font-medium"
-            >
-              Create Another Event
-            </button>
-          </div>
-        )}
+        {/* Step indicator */}
+        <ol className="flex items-center mb-8">
+          {STEPS.map((label, i) => {
+            const n = i + 1
+            const active = n === step
+            const done = n < step
+            return (
+              <li key={label} className="flex items-center flex-1 last:flex-none">
+                <div className="flex flex-col items-center">
+                  <div className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-semibold
+                    ${done ? 'bg-blue-600 text-white' : active ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-gray-200 text-gray-500'}`}>
+                    {done ? '✓' : n}
+                  </div>
+                  <span className={`mt-1 text-xs ${active ? 'text-blue-700 font-semibold' : 'text-gray-500'}`}>{label}</span>
+                </div>
+                {n < STEPS.length && <div className={`flex-1 h-0.5 mx-2 ${done ? 'bg-blue-600' : 'bg-gray-200'}`} />}
+              </li>
+            )
+          })}
+        </ol>
 
-        {/* Error message */}
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            {error}
-          </div>
-        )}
-
-        {/* Create Event Form */}
-        <div className="bg-white rounded-lg shadow-md p-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Create New Event</h2>
-          
-          <form onSubmit={handleCreateEvent}>
-            <div className="mb-4">
-              <label className="block text-gray-900 font-semibold mb-2">Event Title</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g., Dalton Annual Gingerbread House Party"
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
-                value={formData.title}
-                onChange={(e) => setFormData({...formData, title: e.target.value})}
-              />
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-gray-900 font-semibold mb-2">Description</label>
-              <textarea
-                rows="3"
-                placeholder="Tell guests what to expect..."
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
-                value={formData.description}
-                onChange={(e) => setFormData({...formData, description: e.target.value})}
-              />
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-gray-900 font-semibold mb-2">Event Date & Time</label>
-              <input
-                type="datetime-local"
-                required
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={formData.event_date}
-                onChange={(e) => setFormData({...formData, event_date: e.target.value})}
-              />
-            </div>
-
-            <div className="mb-6">
-              <label className="block text-gray-900 font-semibold mb-2">Expected Guests (Optional)</label>
-              <p className="text-sm text-gray-700 mb-2">
-                Add names of people you're inviting - they'll see who else is expected!
-              </p>
-              <div className="flex gap-2 mb-3">
-                <input
-                  type="text"
-                  placeholder="e.g., Sarah Jones"
-                  className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
-                  value={guestInput}
-                  onChange={(e) => setGuestInput(e.target.value)}
-                  onKeyPress={handleGuestKeyPress}
-                />
-                <button
-                  type="button"
-                  onClick={handleAddGuest}
-                  className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300"
-                >
-                  Add
-                </button>
+        <div className="bg-white rounded-xl shadow-md p-6 sm:p-8">
+          {/* STEP 1 — Basics */}
+          {step === 1 && (
+            <div className="space-y-5">
+              <div>
+                <label className="block text-gray-900 font-semibold mb-2">Event title <span className="text-red-500">*</span></label>
+                <input type="text" placeholder="e.g., Dalton Annual Gingerbread House Party" className={inputCls}
+                  value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} autoFocus />
               </div>
-              {formData.expected_guests.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {formData.expected_guests.map((guest, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
-                    >
-                      {guest}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveGuest(index)}
-                        className="text-blue-600 hover:text-blue-800 font-bold"
-                      >
-                        ×
-                      </button>
-                    </span>
+              <div>
+                <label className="block text-gray-900 font-semibold mb-2">Description</label>
+                <textarea rows="3" placeholder="Tell guests what to expect..." className={inputCls}
+                  value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} />
+              </div>
+              <div>
+                <label className="block text-gray-900 font-semibold mb-2">Date &amp; time <span className="text-red-500">*</span></label>
+                <input type="datetime-local" className={inputCls}
+                  value={formData.event_date} onChange={(e) => setFormData({ ...formData, event_date: e.target.value })} />
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2 — Guests */}
+          {step === 2 && (
+            <div className="space-y-8">
+              <div>
+                <label className="block text-gray-900 font-semibold mb-1">Expected guests</label>
+                <p className="text-sm text-gray-600 mb-3">Optional — names so guests can see who else is coming.</p>
+                <div className="flex gap-2 mb-3">
+                  <input type="text" placeholder="e.g., Sarah Jones" className={inputCls}
+                    value={guestInput} onChange={(e) => setGuestInput(e.target.value)} onKeyPress={handleGuestKeyPress} />
+                  <button type="button" onClick={handleAddGuest} className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300">Add</button>
+                </div>
+                {formData.expected_guests.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {formData.expected_guests.map((guest, index) => (
+                      <span key={index} className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
+                        {guest}
+                        <button type="button" onClick={() => handleRemoveGuest(index)} className="text-blue-600 hover:text-blue-800 font-bold" aria-label={`Remove ${guest}`}>×</button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-gray-900 font-semibold mb-1">🤖 Invite AI personas</label>
+                <p className="text-sm text-gray-600 mb-3">Optional — they post live comments and leave reviews with personality. Pick one, give them a name.</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+                  {PERSONAS.map(p => (
+                    <button type="button" key={p.type} onClick={() => setAiPersonaType(p.type)}
+                      className={`text-left rounded-lg border p-3 transition-colors ${aiPersonaType === p.type ? 'border-purple-500 bg-purple-50 ring-2 ring-purple-200' : 'border-gray-200 hover:border-purple-300'}`}>
+                      <div className="text-xl">{p.emoji}</div>
+                      <div className="text-sm font-semibold text-gray-900">{p.label}</div>
+                      <div className="text-xs text-gray-500">{p.blurb}</div>
+                    </button>
                   ))}
                 </div>
-              )}
-            </div>
-
-            {/* AI Persona Invites Section */}
-            <div className="mb-6">
-              <label className="block text-gray-900 font-semibold mb-2">
-                🤖 Invite AI Personas (Optional)
-              </label>
-              <p className="text-sm text-gray-700 mb-3">
-                Invite hilarious AI characters to join your event! They'll post live comments and leave reviews with personality.
-              </p>
-              <div className="flex gap-2 mb-3">
-                <select
-                  className="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
-                  value={aiPersonaType}
-                  onChange={(e) => setAiPersonaType(e.target.value)}
-                >
-                  <option value="karen">👵 Karen (Passive-Aggressive)</option>
-                  <option value="lightweight">🍷 Lightweight (Always Drunk)</option>
-                  <option value="genz">💀 Gen Z (Chaotic Slang)</option>
-                  <option value="oversharer">🤐 Oversharer (TMI Energy)</option>
-                  <option value="planner">📋 Planner (Type-A Control Freak)</option>
-                  <option value="foodcritic">🍽️ Food Critic (Gordon Ramsay Vibes)</option>
-                  <option value="dramadetector">👀 Drama Detector (Notices Everything)</option>
-                </select>
-                <input
-                  type="text"
-                  placeholder="e.g., Aunt Susan"
-                  className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
-                  value={aiPersonaName}
-                  onChange={(e) => setAiPersonaName(e.target.value)}
-                />
-                <button
-                  type="button"
-                  onClick={handleAddAIGuest}
-                  disabled={!aiPersonaName.trim()}
-                  className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed"
-                >
-                  Invite
-                </button>
-              </div>
-              {formData.ai_guests.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {formData.ai_guests.map((aiGuest, index) => (
-                    <span
-                      key={index}
-                      className="inline-flex items-center gap-2 bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm"
-                    >
-                      🤖 {aiGuest.ai_persona_name} ({aiGuest.ai_persona_type})
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveAIGuest(index)}
-                        className="text-purple-600 hover:text-purple-800 font-bold"
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
+                <div className="flex gap-2">
+                  <input type="text" placeholder="Name them, e.g. Aunt Susan" className={inputCls}
+                    value={aiPersonaName} onChange={(e) => setAiPersonaName(e.target.value)} />
+                  <button type="button" onClick={handleAddAIGuest} disabled={!aiPersonaName.trim()}
+                    className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed whitespace-nowrap">Invite</button>
                 </div>
-              )}
-            </div>
-
-            {/* Rating Categories Section */}
-            <div className="mb-6 pb-6 border-b">
-              <div className="flex justify-between items-center mb-2">
-                <label className="block text-gray-900 font-semibold">Rating Categories</label>
-                <button
-                  type="button"
-                  onClick={handleResetCategories}
-                  className="text-xs text-blue-600 hover:text-blue-800 underline"
-                >
-                  Reset to Defaults
-                </button>
+                {formData.ai_guests.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {formData.ai_guests.map((aiGuest, index) => (
+                      <span key={index} className="inline-flex items-center gap-2 bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">
+                        🤖 {aiGuest.ai_persona_name} ({aiGuest.ai_persona_type})
+                        <button type="button" onClick={() => handleRemoveAIGuest(index)} className="text-purple-600 hover:text-purple-800 font-bold" aria-label="Remove AI guest">×</button>
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-              <p className="text-sm text-gray-700 mb-4">
-                Customize what guests rate (2-8 categories). Perfect for game nights, weddings, sports parties, etc.
-              </p>
+            </div>
+          )}
 
-              {/* Current Categories */}
-              <div className="space-y-4 mb-4">
+          {/* STEP 3 — Ratings */}
+          {step === 3 && (
+            <div>
+              <label className="block text-gray-900 font-semibold mb-1">Rating categories</label>
+              <p className="text-sm text-gray-600 mb-4">What guests rate (2–8). Expand a category to customize its 1–5 labels.</p>
+              <div className="space-y-3 mb-4">
                 {formData.categories.map((cat, index) => (
-                  <div key={index} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
-                    <div className="flex gap-3 items-center mb-3">
-                      <input
-                        type="text"
-                        value={cat.category_emoji}
-                        onChange={(e) => handleUpdateCategoryEmoji(index, e.target.value)}
-                        placeholder="emoji"
-                        className="w-16 px-2 py-2 border rounded text-center text-gray-900"
-                        maxLength={2}
-                      />
-                      <input
-                        type="text"
-                        value={cat.category_name}
-                        onChange={(e) => handleUpdateCategoryName(index, e.target.value)}
-                        placeholder="Category name"
-                        className="flex-1 px-3 py-2 border rounded text-gray-900"
-                        required
-                      />
+                  <div key={index} className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                    <div className="flex gap-3 items-center">
+                      <input type="text" value={cat.category_emoji} onChange={(e) => handleUpdateCategoryEmoji(index, e.target.value)}
+                        placeholder="emoji" className="w-14 px-2 py-2 border rounded text-center text-gray-900" maxLength={2} />
+                      <input type="text" value={cat.category_name} onChange={(e) => handleUpdateCategoryName(index, e.target.value)}
+                        placeholder="Category name" className="flex-1 px-3 py-2 border rounded text-gray-900" />
                       {formData.categories.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveCategory(index)}
-                          className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                        >
-                          ✕
-                        </button>
+                        <button type="button" onClick={() => handleRemoveCategory(index)}
+                          className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg" aria-label={`Remove ${cat.category_name}`}>✕</button>
                       )}
                     </div>
-
-                    {/* Custom scale labels (collapsible) */}
-                    <details className="mt-3">
-                      <summary className="text-sm font-medium text-gray-700 cursor-pointer hover:text-blue-600">
-                        Customize rating labels (optional)
-                      </summary>
-                      <div className="mt-3 space-y-2 pl-4">
+                    <details className="mt-2">
+                      <summary className="text-sm font-medium text-gray-600 cursor-pointer hover:text-blue-600">Customize 1–5 labels</summary>
+                      <div className="mt-2 space-y-2 pl-2">
                         {[1, 2, 3, 4, 5].map(level => (
                           <div key={level} className="flex items-center gap-2">
-                            <span className="text-sm text-gray-600 w-8">{level}★</span>
-                            <input
-                              type="text"
-                              value={cat.scale_labels?.[String(level)] || ''}
+                            <span className="text-sm text-gray-500 w-8">{level}★</span>
+                            <input type="text" value={cat.scale_labels?.[String(level)] || ''}
                               onChange={(e) => handleUpdateCategoryScale(index, String(level), e.target.value)}
-                              placeholder={
-                                level === 1 ? 'Terrible' :
-                                level === 2 ? 'Poor' :
-                                level === 3 ? 'Good' :
-                                level === 4 ? 'Great' :
-                                'Amazing'
-                              }
-                              className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                            />
+                              placeholder={['Terrible', 'Poor', 'Good', 'Great', 'Amazing'][level - 1]}
+                              className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                           </div>
                         ))}
-                        <p className="text-xs text-gray-500 mt-2">
-                          Examples: "Boring → Cutthroat", "Mild → Fire Alarm"
-                        </p>
                       </div>
                     </details>
                   </div>
                 ))}
               </div>
-
-              {/* Add New Category */}
-              {formData.categories.length < 8 && (
+              {formData.categories.length < 8 ? (
                 <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newCategoryEmoji}
-                    onChange={(e) => setNewCategoryEmoji(e.target.value)}
-                    placeholder="emoji"
-                    className="w-16 px-2 py-2 border rounded text-center text-gray-900"
-                    maxLength={2}
-                  />
-                  <input
-                    type="text"
-                    value={newCategoryName}
-                    onChange={(e) => setNewCategoryName(e.target.value)}
-                    placeholder="Add new category..."
-                    className="flex-1 px-3 py-2 border rounded text-gray-900"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleAddCategory}
-                    disabled={!newCategoryName.trim()}
-                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-400 font-semibold"
-                  >
-                    Add
-                  </button>
+                  <input type="text" value={newCategoryEmoji} onChange={(e) => setNewCategoryEmoji(e.target.value)} placeholder="emoji" className="w-14 px-2 py-2 border rounded text-center text-gray-900" maxLength={2} />
+                  <input type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder="Add a category…" className="flex-1 px-3 py-2 border rounded text-gray-900" />
+                  <button type="button" onClick={handleAddCategory} disabled={!newCategoryName.trim()}
+                    className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-400 font-semibold">Add</button>
                 </div>
-              )}
-
-              {formData.categories.length >= 8 && (
-                <p className="text-sm text-gray-600 italic">Maximum 8 categories reached</p>
+              ) : (
+                <p className="text-sm text-gray-500 italic">Maximum 8 categories reached</p>
               )}
             </div>
+          )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
-            >
-              {loading ? 'Creating Event...' : 'Create Event'}
-            </button>
-          </form>
+          {/* STEP 4 — Review */}
+          {step === 4 && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold text-gray-900">Review &amp; create</h2>
+              <dl className="divide-y divide-gray-100">
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-gray-500">Title</dt><dd className="text-gray-900 font-medium text-right">{formData.title}</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-gray-500">When</dt><dd className="text-gray-900 text-right">{formData.event_date ? new Date(formData.event_date).toLocaleString() : '—'}</dd>
+                </div>
+                {formData.description && (
+                  <div className="py-2 flex justify-between gap-4">
+                    <dt className="text-gray-500">Description</dt><dd className="text-gray-900 text-right">{formData.description}</dd>
+                  </div>
+                )}
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-gray-500">Expected guests</dt>
+                  <dd className="text-gray-900 text-right">{formData.expected_guests.length ? formData.expected_guests.join(', ') : 'None'}</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-gray-500">AI personas</dt>
+                  <dd className="text-gray-900 text-right">{formData.ai_guests.length ? formData.ai_guests.map(a => a.ai_persona_name).join(', ') : 'None'}</dd>
+                </div>
+                <div className="py-2 flex justify-between gap-4">
+                  <dt className="text-gray-500">Categories</dt>
+                  <dd className="text-gray-900 text-right">{formData.categories.map(c => `${c.category_emoji} ${c.category_name}`).join(', ')}</dd>
+                </div>
+              </dl>
+            </div>
+          )}
+
+          {/* Nav buttons */}
+          <div className="flex items-center justify-between mt-8 pt-5 border-t">
+            <button type="button" onClick={back} disabled={step === 1}
+              className="px-5 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-0 disabled:cursor-default">← Back</button>
+            {step < 4 ? (
+              <button type="button" onClick={next}
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Next →</button>
+            ) : (
+              <button type="button" onClick={handleCreateEvent} disabled={loading}
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400">
+                {loading ? 'Creating…' : 'Create event 🎉'}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
