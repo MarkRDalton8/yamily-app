@@ -140,7 +140,7 @@ export default function AdminEventsPage() {
             <div className="text-sm text-gray-600">Total Events</div>
           </div>
           <div className="bg-white rounded-lg shadow-md p-6">
-            <div className="text-2xl font-bold text-blue-600 mb-1">
+            <div className="text-2xl font-bold text-brand-600 mb-1">
               {upcomingCount}
             </div>
             <div className="text-sm text-gray-600">Upcoming</div>
@@ -167,7 +167,7 @@ export default function AdminEventsPage() {
             placeholder="Search events..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
           />
 
           {/* Status Filter */}
@@ -176,7 +176,7 @@ export default function AdminEventsPage() {
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filter === 'all'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -186,7 +186,7 @@ export default function AdminEventsPage() {
               onClick={() => setFilter('upcoming')}
               className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                 filter === 'upcoming'
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
             >
@@ -226,7 +226,7 @@ export default function AdminEventsPage() {
               <div key={event.id} className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow">
                 {/* Event Header */}
                 <div className={`px-6 py-4 rounded-t-lg ${
-                  event.status === 'upcoming' ? 'bg-blue-600' :
+                  event.status === 'upcoming' ? 'bg-brand-600' :
                   event.status === 'live' ? 'bg-green-600' :
                   'bg-gray-600'
                 }`}>
@@ -258,13 +258,13 @@ export default function AdminEventsPage() {
                 <div className="p-6">
                   <div className="grid grid-cols-2 gap-4 mb-4">
                     <div className="text-center">
-                      <div className="text-xl font-bold text-blue-600">
+                      <div className="text-xl font-bold text-brand-600">
                         {summary.total_attendees}
                       </div>
                       <div className="text-xs text-gray-600">Guests</div>
                     </div>
                     <div className="text-center">
-                      <div className="text-xl font-bold text-purple-600">
+                      <div className="text-xl font-bold text-brand-600">
                         {summary.total_reviews}
                       </div>
                       <div className="text-xs text-gray-600">Reviews</div>
@@ -286,7 +286,7 @@ export default function AdminEventsPage() {
                   {/* AI Guests & Duration */}
                   <div className="grid grid-cols-2 gap-4 mb-4 pb-4 border-b border-gray-200">
                     <div className="text-center">
-                      <div className="text-lg font-bold text-pink-600">
+                      <div className="text-lg font-bold text-brand-600">
                         {summary.total_ai_guests || 0}
                       </div>
                       <div className="text-xs text-gray-600">AI Guests</div>
@@ -320,7 +320,7 @@ export default function AdminEventsPage() {
                     <div className="flex gap-2">
                       <Link
                         href={`/events/${event.id}`}
-                        className="flex-1 text-center px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors"
+                        className="flex-1 text-center px-3 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 text-sm font-medium transition-colors"
                       >
                         View Event
                       </Link>

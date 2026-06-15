@@ -7,6 +7,9 @@ import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '../../components/Navbar'
 import { API_URL } from '../../lib/api'
+import Rating from '../../components/ui/Rating'
+import RatingBars from '../../components/ui/RatingBars'
+import Card from '../../components/ui/Card'
 
 export default function EventDetail() {
   // ROUTING - Get event ID from URL and navigate
@@ -157,11 +160,6 @@ export default function EventDetail() {
     } catch (err) {
       console.error('Vote error:', err)
     }
-  }
-
-  // FUNCTION - Render star rating display
-  const renderStars = (rating) => {
-    return '⭐'.repeat(rating) + '☆'.repeat(5 - rating)
   }
 
   // FUNCTION - Handle photo selection with compression
@@ -557,7 +555,7 @@ export default function EventDetail() {
         {/* Event Status Banner */}
         {event && (
           <div className={`rounded-lg p-4 mb-4 ${
-            eventStatus === 'upcoming' ? 'bg-blue-100 border-blue-300' :
+            eventStatus === 'upcoming' ? 'bg-brand-100 border-brand-200' :
             eventStatus === 'live' ? 'bg-green-100 border-green-300' :
             'bg-gray-100 border-gray-300'
           } border-2`}>
@@ -622,7 +620,7 @@ export default function EventDetail() {
           <div className="mb-6 text-center">
             <Link
               href={`/events/${eventId}/summary`}
-              className="inline-block px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 font-semibold transition-colors shadow-md"
+              className="inline-block px-6 py-3 bg-gradient-to-r from-brand-600 to-brand-600 text-white rounded-lg hover:from-brand-700 hover:to-brand-700 font-semibold transition-colors shadow-md"
             >
               📊 View Event Summary
             </Link>
@@ -631,7 +629,7 @@ export default function EventDetail() {
 
         {/* Event Header Section */}
         {event && (
-          <div className="bg-gradient-to-r from-blue-800 to-purple-800 text-white rounded-lg shadow-xl p-8 mb-6">
+          <div className="bg-gradient-to-r from-brand-700 to-brand-700 text-white rounded-lg shadow-xl p-8 mb-6">
             <div className="flex items-start justify-between mb-4">
               <div className="flex-1">
                 <h1 className="text-4xl font-bold mb-2 text-white drop-shadow-lg">{event.title}</h1>
@@ -712,7 +710,7 @@ export default function EventDetail() {
           <div className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl mx-auto mb-2 ${
             isHost
               ? 'bg-gradient-to-br from-yellow-400 to-orange-500'
-              : 'bg-gradient-to-br from-blue-500 to-purple-500'
+              : 'bg-gradient-to-br from-brand-500 to-brand-500'
           }`}>
             {guest.display_name?.charAt(0).toUpperCase() || '?'}
           </div>
@@ -724,7 +722,7 @@ export default function EventDetail() {
               👑 Host
             </div>
           ) : (
-            <div className="text-xs text-blue-600 font-semibold mt-1">
+            <div className="text-xs text-brand-600 font-semibold mt-1">
               👤 Attendee
             </div>
           )}
@@ -733,13 +731,13 @@ export default function EventDetail() {
     })}
     {aiGuests.map(aiGuest => (
       <div key={`ai-${aiGuest.id}`} className="text-center">
-        <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-2xl mx-auto mb-2 bg-gradient-to-br from-pink-500 to-rose-500">
+        <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-2xl mx-auto mb-2 bg-gradient-to-br from-brand-500 to-rose-500">
           🤖
         </div>
         <div className="text-sm font-medium text-gray-800">
           {aiGuest.ai_persona_name}
         </div>
-        <div className="text-xs text-pink-600 font-semibold mt-1">
+        <div className="text-xs text-brand-600 font-semibold mt-1">
           🤖 AI Guest
         </div>
       </div>
@@ -753,7 +751,7 @@ export default function EventDetail() {
               onClick={() => setActiveTab('reviews')}
               className={`flex-1 px-6 py-4 font-semibold text-lg transition-all ${
                 activeTab === 'reviews'
-                  ? 'border-b-4 border-blue-600 text-blue-600 bg-blue-50'
+                  ? 'border-b-4 border-brand-600 text-brand-600 bg-brand-50'
                   : 'text-gray-700 hover:text-gray-800 hover:bg-gray-50'
               }`}
             >
@@ -772,7 +770,7 @@ export default function EventDetail() {
                 onClick={() => setActiveTab('feed')}
                 className={`flex-1 px-6 py-4 font-semibold text-lg transition-all ${
                   activeTab === 'feed'
-                    ? 'border-b-4 border-purple-600 text-purple-600 bg-purple-50'
+                    ? 'border-b-4 border-brand-600 text-brand-600 bg-brand-50'
                     : 'text-gray-700 hover:text-gray-800 hover:bg-gray-50'
                 }`}
               >
@@ -793,7 +791,7 @@ export default function EventDetail() {
         <div>
           {/* Review Submission CTA - only show if event has ended */}
           {eventStatus === 'ended' && user && (
-            <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg shadow-md p-6 mb-6 border-2 border-green-200">
+            <div className="bg-gradient-to-r from-green-50 to-brand-50 rounded-lg shadow-md p-6 mb-6 border-2 border-green-200">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h3 className="text-xl font-bold text-gray-800 mb-2">
@@ -812,7 +810,7 @@ export default function EventDetail() {
                   </button>
                   <button
                     onClick={() => setShowAIModal(true)}
-                    className="px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-semibold transition-colors shadow-md hover:shadow-lg"
+                    className="px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-semibold transition-colors shadow-md hover:shadow-lg"
                   >
                     🤖 Add AI Review
                   </button>
@@ -823,7 +821,7 @@ export default function EventDetail() {
 
           {/* Message when reviews aren't available yet */}
           {eventStatus === 'upcoming' && (
-            <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-8 text-center mb-6">
+            <div className="bg-brand-50 border-2 border-brand-200 rounded-lg p-8 text-center mb-6">
               <p className="text-gray-700 text-lg mb-2">
                 📅 Reviews open when the event ends
               </p>
@@ -845,7 +843,7 @@ export default function EventDetail() {
           )}
 
           {eventStatus === 'ended' && reviews.length === 0 && (
-            <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50 rounded-lg mb-6">
+            <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-brand-50 rounded-lg mb-6">
               <div className="text-6xl mb-4">⭐</div>
               <p className="text-gray-700 text-lg mb-2">No reviews yet</p>
               <p className="text-gray-700 text-sm">
@@ -854,17 +852,41 @@ export default function EventDetail() {
             </div>
           )}
 
+          {reviews.length > 0 && (() => {
+            const overalls = reviews.map((r) => {
+              const vals = Object.values(r.ratings || {})
+              return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0
+            })
+            const avg = overalls.reduce((a, b) => a + b, 0) / overalls.length
+            const counts = {}
+            overalls.forEach((o) => { const s = Math.round(o); counts[s] = (counts[s] || 0) + 1 })
+            return (
+              <Card className="mb-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                  <div className="text-center sm:border-r sm:border-gray-100 sm:pr-6">
+                    <div className="text-4xl font-extrabold text-gray-900">{avg.toFixed(1)}</div>
+                    <Rating value={avg} />
+                    <div className="text-sm text-gray-500 mt-1">{reviews.length} review{reviews.length !== 1 ? 's' : ''}</div>
+                  </div>
+                  <div className="flex-1 w-full">
+                    <RatingBars counts={counts} />
+                  </div>
+                </div>
+              </Card>
+            )
+          })()}
+
           {reviews.length > 0 && (
             <div className="space-y-6">
               {reviews.map((review) => (
-                <div key={review.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border-l-4 border-blue-500">
+                <div key={review.id} className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow border-l-4 border-brand-500">
                 {/* Reviewer Header with Avatar */}
                 <div className="flex items-start gap-4 mb-4">
                   {/* Avatar */}
                   <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg flex-shrink-0 ${
                     review.is_ai_generated
-                      ? 'bg-gradient-to-br from-purple-500 to-pink-500'
-                      : 'bg-gradient-to-br from-blue-500 to-purple-500'
+                      ? 'bg-gradient-to-br from-brand-500 to-brand-500'
+                      : 'bg-gradient-to-br from-brand-500 to-brand-500'
                   }`}>
                     {review.is_ai_generated ? '🤖' : (review.display_name || 'A').charAt(0).toUpperCase()}
                   </div>
@@ -876,7 +898,7 @@ export default function EventDetail() {
                           {review.display_name || 'Anonymous'}
                         </span>
                         {review.is_ai_generated && (
-                          <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2 py-1 rounded-full">
+                          <span className="bg-brand-100 text-brand-700 text-xs font-semibold px-2 py-1 rounded-full">
                             🤖 AI Generated
                           </span>
                         )}
@@ -886,41 +908,25 @@ export default function EventDetail() {
                       </div>
                       {/* Overall Rating - calculated from ratings */}
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-blue-600">
-                          {review.ratings && Object.keys(review.ratings).length > 0
-                            ? (Object.values(review.ratings).reduce((a, b) => a + b, 0) / Object.keys(review.ratings).length).toFixed(1)
-                            : '0.0'
-                          } ⭐
-                        </div>
+                        <Rating
+                          value={review.ratings && Object.keys(review.ratings).length > 0
+                            ? Object.values(review.ratings).reduce((a, b) => a + b, 0) / Object.keys(review.ratings).length
+                            : 0}
+                          showValue
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Category Ratings with Colors - Dynamic based on event categories */}
-                <div className="grid grid-cols-2 gap-4 mb-4">
-                  {review.ratings && Object.entries(review.ratings).map(([categoryName, rating], index) => {
-                    const categoryColors = [
-                      'from-yellow-50 to-orange-50',
-                      'from-red-50 to-pink-50',
-                      'from-purple-50 to-indigo-50',
-                      'from-blue-50 to-cyan-50',
-                      'from-green-50 to-emerald-50',
-                      'from-pink-50 to-rose-50',
-                      'from-indigo-50 to-purple-50',
-                      'from-cyan-50 to-blue-50'
-                    ]
-                    const color = categoryColors[index % categoryColors.length]
-
-                    return (
-                      <div key={categoryName} className={`bg-gradient-to-br ${color} rounded-lg p-3`}>
-                        <div className="text-sm text-gray-700 mb-1">{categoryName}</div>
-                        <div className="text-2xl">
-                          {renderStars(rating)}
-                        </div>
-                      </div>
-                    )
-                  })}
+                {/* Category Ratings - bubble scale */}
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  {review.ratings && Object.entries(review.ratings).map(([categoryName, rating]) => (
+                    <div key={categoryName} className="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
+                      <span className="text-sm text-gray-700">{categoryName}</span>
+                      <Rating value={rating} size="sm" />
+                    </div>
+                  ))}
                 </div>
 
                 {/* Review Text */}
@@ -949,7 +955,7 @@ export default function EventDetail() {
                       {review.tags.map((tag, index) => (
                         <span
                           key={index}
-                          className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm"
+                          className="bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm"
                         >
                           {tag}
                         </span>
@@ -1003,7 +1009,7 @@ export default function EventDetail() {
               <button
                 onClick={fetchComments}
                 disabled={loadingComments}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:bg-gray-400 transition-colors"
               >
                 <span className={loadingComments ? 'animate-spin' : ''}>🔄</span>
                 <span className="text-sm font-medium">{loadingComments ? 'Refreshing...' : 'Refresh'}</span>
@@ -1017,7 +1023,7 @@ export default function EventDetail() {
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="What's happening? Spill the tea... 🍵"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-base placeholder:text-gray-500 text-gray-900"
+                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none text-base placeholder:text-gray-500 text-gray-900"
                   rows="3"
                 />
 
@@ -1041,7 +1047,7 @@ export default function EventDetail() {
 
                 <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mt-3">
                   {/* Photo picker - mobile friendly with camera access */}
-                  <label className="cursor-pointer text-blue-600 hover:text-blue-700 flex items-center justify-center sm:justify-start gap-2 py-2 sm:py-0">
+                  <label className="cursor-pointer text-brand-600 hover:text-brand-700 flex items-center justify-center sm:justify-start gap-2 py-2 sm:py-0">
                     <span className="text-2xl">📷</span>
                     <span className="font-medium">Add Photo</span>
                     <input
@@ -1056,7 +1062,7 @@ export default function EventDetail() {
                   <button
                     type="submit"
                     disabled={(!newComment.trim() && !selectedPhoto) || postingComment}
-                    className="bg-blue-600 text-white px-6 py-3 sm:py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium w-full sm:w-auto"
+                    className="bg-brand-600 text-white px-6 py-3 sm:py-2 rounded-lg hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium w-full sm:w-auto"
                   >
                     {postingComment ? 'Posting...' : 'Post'}
                   </button>
@@ -1065,7 +1071,7 @@ export default function EventDetail() {
             ) : (
               <div className="bg-white rounded-lg shadow-md p-6 mb-6 text-center">
                 <p className="text-gray-700">
-                  <a href="/login" className="text-blue-600 hover:underline">Login</a> to join the conversation
+                  <a href="/login" className="text-brand-600 hover:underline">Login</a> to join the conversation
                 </p>
               </div>
             )}
@@ -1074,7 +1080,7 @@ export default function EventDetail() {
             {loadingComments ? (
               <Spinner label="Loading feed..." />
             ) : comments.length === 0 ? (
-              <div className="text-center py-12 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
+              <div className="text-center py-12 bg-gradient-to-br from-brand-50 to-brand-50 rounded-lg">
                 <p className="text-gray-700 text-lg mb-2">No comments yet</p>
                 <p className="text-gray-700 text-sm">
                   Be the first to document the madness. Share a photo, drop a comment.
@@ -1083,11 +1089,11 @@ export default function EventDetail() {
             ) : (
               <div className="space-y-4">
                 {comments.map(comment => (
-                  <div key={comment.id} className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl shadow-md p-4 sm:p-5 hover:shadow-lg transition-shadow">
+                  <div key={comment.id} className="bg-gradient-to-r from-brand-50 to-brand-50 rounded-xl shadow-md p-4 sm:p-5 hover:shadow-lg transition-shadow">
                     {/* Comment header with avatar */}
                     <div className="flex items-start gap-3 mb-3">
                       {/* Avatar circle with initial */}
-                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold">
+                      <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-500 rounded-full flex items-center justify-center text-white font-bold">
                         {comment.commenter_name.charAt(0).toUpperCase()}
                       </div>
 
@@ -1095,7 +1101,7 @@ export default function EventDetail() {
                         <div className="flex items-baseline gap-2 flex-wrap">
                           <span className="font-bold text-gray-900">{comment.commenter_name}</span>
                           {comment.is_ai_generated && (
-                            <span className="inline-flex items-center gap-1 bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full font-medium">
+                            <span className="inline-flex items-center gap-1 bg-brand-100 text-brand-700 text-xs px-2 py-0.5 rounded-full font-medium">
                               🤖 AI
                             </span>
                           )}
@@ -1185,11 +1191,11 @@ export default function EventDetail() {
           <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               {/* Modal Header */}
-              <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white p-6 rounded-t-lg">
+              <div className="bg-gradient-to-r from-brand-600 to-brand-600 text-white p-6 rounded-t-lg">
                 <div className="flex justify-between items-start">
                   <div>
                     <h2 className="text-2xl font-bold mb-2">Generate AI Review 🤖</h2>
-                    <p className="text-purple-100">Add some chaos with an AI-generated character review</p>
+                    <p className="text-brand-100">Add some chaos with an AI-generated character review</p>
                   </div>
                   <button
                     onClick={() => setShowAIModal(false)}
@@ -1212,7 +1218,7 @@ export default function EventDetail() {
                     value={personaName}
                     onChange={(e) => setPersonaName(e.target.value)}
                     placeholder='e.g., "Aunt Susan" or "Uncle Mike" (or leave blank for default)'
-                    className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-gray-900"
+                    className="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                   />
                   <p className="text-sm text-gray-700 mt-1">Give your AI reviewer a custom name, or leave blank to use a default</p>
                 </div>
@@ -1228,8 +1234,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('karen')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'karen'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1239,7 +1245,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">Passive-aggressive Minnesota Nice energy. Backhanded compliments. Usually 3-4 stars. "Oh honey..."</p>
                         </div>
                         {selectedPersona === 'karen' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1249,8 +1255,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('lightweight')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'lightweight'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1260,7 +1266,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">ALWAYS drunk. VERY emotional. Everything is 5 stars. "I LOVE YOU GUYS!!!" Oversharing guaranteed.</p>
                         </div>
                         {selectedPersona === 'lightweight' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1270,8 +1276,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('genz')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'genz'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1281,7 +1287,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">Chaotic energy. Heavy slang. Only 1 or 5 stars. "ngl this was lowkey bussin fr fr 💀"</p>
                         </div>
                         {selectedPersona === 'genz' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1291,8 +1297,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('oversharer')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'oversharer'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1302,7 +1308,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">TMI at every gathering. Therapy-speak. Shares WAY too much. "This reminds me of my colonoscopy..."</p>
                         </div>
                         {selectedPersona === 'oversharer' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1312,8 +1318,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('planner')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'planner'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1323,7 +1329,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">Type-A control freak. Passive-aggressive about chaos. "We're 17 minutes behind schedule..."</p>
                         </div>
                         {selectedPersona === 'planner' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1333,8 +1339,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('foodcritic')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'foodcritic'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1344,7 +1350,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">Gordon Ramsay meets pretentious foodie. Technical critiques. "This is criminally overbaked..."</p>
                         </div>
                         {selectedPersona === 'foodcritic' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1354,8 +1360,8 @@ export default function EventDetail() {
                       onClick={() => setSelectedPersona('dramadetector')}
                       className={`border-2 rounded-lg p-4 cursor-pointer transition-all ${
                         selectedPersona === 'dramadetector'
-                          ? 'border-purple-600 bg-purple-50'
-                          : 'border-gray-200 hover:border-purple-300'
+                          ? 'border-brand-600 bg-brand-50'
+                          : 'border-gray-200 hover:border-brand-200'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -1365,7 +1371,7 @@ export default function EventDetail() {
                           <p className="text-sm text-gray-700">Notices ALL the tension. Reality TV narrator energy. "Did anyone else notice the ENERGY...?"</p>
                         </div>
                         {selectedPersona === 'dramadetector' && (
-                          <div className="text-purple-600 font-bold">✓</div>
+                          <div className="text-brand-600 font-bold">✓</div>
                         )}
                       </div>
                     </div>
@@ -1383,7 +1389,7 @@ export default function EventDetail() {
                   <button
                     onClick={handleGenerateAIReview}
                     disabled={generatingAI}
-                    className="flex-1 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-400 font-semibold transition-colors"
+                    className="flex-1 px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:bg-gray-400 font-semibold transition-colors"
                   >
                     {generatingAI ? 'Generating...' : 'Generate Review'}
                   </button>

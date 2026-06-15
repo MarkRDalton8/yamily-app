@@ -248,7 +248,7 @@ export default function JoinEvent() {
           <p className="text-red-600 text-xl mb-4">{error}</p>
           <button
             onClick={() => router.push('/')}
-            className="text-blue-600 hover:underline"
+            className="text-brand-600 hover:underline"
           >
             Go to Homepage
           </button>
@@ -333,7 +333,7 @@ export default function JoinEvent() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g., Wine Aunt, Uncle Chaos"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 placeholder:text-gray-500 text-gray-900"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900 placeholder:text-gray-500 text-gray-900"
               />
               <p className="text-sm text-gray-700 mt-2">
                 This is how you'll appear in reviews and comments (anonymous)
@@ -357,7 +357,7 @@ export default function JoinEvent() {
                 onClick={() => setIsRegistering(true)}
                 className={`px-6 py-2 rounded-l-lg font-medium transition-colors ${
                   isRegistering
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
               >
@@ -367,7 +367,7 @@ export default function JoinEvent() {
                 onClick={() => setIsRegistering(false)}
                 className={`px-6 py-2 rounded-r-lg font-medium transition-colors ${
                   !isRegistering
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
               >
@@ -390,7 +390,7 @@ export default function JoinEvent() {
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                     required
-                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                     placeholder="e.g., Bob Smith"
                   />
                 </div>
@@ -403,7 +403,7 @@ export default function JoinEvent() {
                   value={formData.email}
                   onChange={(e) => setFormData({...formData, email: e.target.value})}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                   placeholder="your.email@example.com"
                 />
               </div>
@@ -415,7 +415,7 @@ export default function JoinEvent() {
                   value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                   placeholder="••••••••"
                 />
               </div>
@@ -429,7 +429,7 @@ export default function JoinEvent() {
                   value={formData.displayName}
                   onChange={(e) => setFormData({...formData, displayName: e.target.value})}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                  className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                   placeholder="e.g., Uncle Chaos, Wine Aunt, The Critic"
                 />
                 <p className="text-sm text-gray-700 mt-1 placeholder:text-gray-500 text-gray-900">
@@ -440,7 +440,7 @@ export default function JoinEvent() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold transition-colors"
+                className="w-full bg-brand-600 text-white py-3 rounded-lg hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-semibold transition-colors"
               >
                 {submitting ? 'Joining...' : (isRegistering ? 'Sign Up & Join Event' : 'Log In & Join Event')}
               </button>

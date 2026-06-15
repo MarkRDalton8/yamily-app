@@ -5,6 +5,7 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Navbar from '../components/Navbar'
 import { API_URL, setAuth } from '../lib/api'
+import Button from '../components/ui/Button'
 
 // Inner component that uses useSearchParams
 function LoginForm() {
@@ -131,13 +132,9 @@ function LoginForm() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
-            >
+            <Button type="submit" loading={loading} className="w-full">
               {loading ? 'Logging in...' : 'Login'}
-            </button>
+            </Button>
           </form>
 
           <p className="text-center mt-4 text-gray-700">

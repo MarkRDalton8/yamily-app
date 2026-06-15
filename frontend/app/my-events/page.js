@@ -189,20 +189,20 @@ export default function MyEvents() {
                 </h2>
                 
                 <a href="/events"
-                  className="text-blue-600 hover:text-blue-800 text-sm underline"
+                  className="text-brand-600 hover:text-brand-700 text-sm underline"
                 >
                   + Create New Event
                 </a>
               </div>
 
               {hostedEvents.length === 0 ? (
-                <div className="bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200 rounded-lg p-8 text-center">
+                <div className="bg-gradient-to-br from-brand-50 to-brand-50 border-2 border-brand-200 rounded-lg p-8 text-center">
                   <p className="text-gray-700 text-lg mb-2">No events hosted yet</p>
                   <p className="text-gray-700 text-sm mb-4">
                     Ready to subject your gathering to honest reviews? Create your first event.
                   </p>
                   <a href="/events"
-                    className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+                    className="inline-block px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-medium transition-colors"
                   >
                     Create Your First Event
                   </a>
@@ -213,15 +213,15 @@ export default function MyEvents() {
                     <div
                       key={event.id}
                       onClick={() => router.push(`/events/${event.id}`)}
-                      className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer border-2 border-transparent hover:border-blue-200"
+                      className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer border-2 border-transparent hover:border-brand-200"
                     >
                       {/* Header with title and badge */}
                       <div className="flex justify-between items-start mb-3 gap-2">
-                        <h3 className="text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
+                        <h3 className="text-xl font-bold text-gray-800 hover:text-brand-600 transition-colors">
                           {event.title}
                         </h3>
                         <div className="flex flex-col items-end gap-1 shrink-0">
-                          <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
+                          <span className="text-xs bg-brand-100 text-brand-700 px-3 py-1 rounded-full font-medium">
                             Hosting
                           </span>
                           <span className={`text-xs px-3 py-1 rounded-full font-medium ${statusBadge(event.status).cls}`}>
@@ -256,7 +256,7 @@ export default function MyEvents() {
                             />
                             <button
                               onClick={() => copyInviteCode(event.invite_code)}
-                              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 transition-colors font-medium text-sm whitespace-nowrap"
+                              className="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700 transition-colors font-medium text-sm whitespace-nowrap"
                             >
                               Copy Code
                             </button>
@@ -276,7 +276,7 @@ export default function MyEvents() {
                             />
                             <button
                               onClick={() => copyInviteLink(event.invite_code)}
-                              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors font-medium text-sm whitespace-nowrap"
+                              className="px-4 py-2 bg-brand-600 text-white rounded hover:bg-brand-700 transition-colors font-medium text-sm whitespace-nowrap"
                             >
                               Copy Link
                             </button>
@@ -288,7 +288,7 @@ export default function MyEvents() {
                       <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => router.push(`/events/${event.id}`)}
-                          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 font-semibold transition-all shadow-md hover:shadow-lg"
+                          className="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white px-4 py-3 rounded-lg hover:from-brand-700 hover:to-brand-700 font-semibold transition-all shadow-md hover:shadow-lg"
                         >
                           View Event Details →
                         </button>
@@ -316,14 +316,14 @@ export default function MyEvents() {
                 </h2>
                 
                   <a href="/join"
-                  className="text-blue-600 hover:text-blue-800 text-sm underline"
+                  className="text-brand-600 hover:text-brand-700 text-sm underline"
                 >
                   + Join Event
                 </a>
               </div>
 
               {joinedEvents.length === 0 ? (
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 rounded-lg p-8 text-center">
+                <div className="bg-gradient-to-br from-brand-50 to-brand-50 border-2 border-brand-200 rounded-lg p-8 text-center">
                   <p className="text-gray-700 text-lg mb-2">No events joined yet</p>
                   <p className="text-gray-700 text-sm">
                     Waiting for an invite link? Check your messages, or maybe it got lost in the group chat.
@@ -335,14 +335,14 @@ export default function MyEvents() {
                     <div
                       key={event.id}
                       onClick={() => router.push(`/events/${event.id}`)}
-                      className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer border-2 border-transparent hover:border-purple-200"
+                      className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer border-2 border-transparent hover:border-brand-200"
                     >
                       {/* Header with title and badge */}
                       <div className="flex justify-between items-start mb-3">
-                        <h3 className="text-xl font-bold text-gray-800 hover:text-purple-600 transition-colors">
+                        <h3 className="text-xl font-bold text-gray-800 hover:text-brand-600 transition-colors">
                           {event.title}
                         </h3>
-                        <span className="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-medium">
+                        <span className="text-xs bg-brand-100 text-brand-700 px-3 py-1 rounded-full font-medium">
                           Attending
                         </span>
                       </div>
@@ -374,7 +374,7 @@ export default function MyEvents() {
                       <div onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => router.push(`/events/${event.id}`)}
-                          className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-3 rounded-lg hover:from-purple-700 hover:to-purple-800 font-semibold transition-all shadow-md hover:shadow-lg"
+                          className="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white px-4 py-3 rounded-lg hover:from-brand-700 hover:to-brand-700 font-semibold transition-all shadow-md hover:shadow-lg"
                         >
                           View Event Details →
                         </button>
@@ -388,7 +388,7 @@ export default function MyEvents() {
 
           {/* UPGRADE CARD - Only show for attendees */}
           {userType === 'attendee' && (
-            <div className="bg-gradient-to-br from-green-50 to-blue-50 border-2 border-green-300 rounded-xl p-6 mt-8">
+            <div className="bg-gradient-to-br from-brand-50 to-brand-50 border-2 border-brand-200 rounded-xl p-6 mt-8">
               <div className="flex items-start gap-4">
                 <div className="text-4xl">🎉</div>
                 <div className="flex-1">
@@ -401,7 +401,7 @@ export default function MyEvents() {
                   </p>
                   <button
                     onClick={handleBecomeHost}
-                    className="w-full px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold transition-colors"
+                    className="w-full px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 font-semibold transition-colors"
                   >
                     Become a Host (Free)
                   </button>

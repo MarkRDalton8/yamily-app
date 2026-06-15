@@ -50,8 +50,8 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 py-4">
         <div className="flex justify-between items-center">
           {/* Logo - links to My Events if logged in, otherwise homepage */}
-          <a href={user ? "/my-events" : "/"} className="text-2xl font-bold text-gray-900">
-            🎉 Yamily
+          <a href={user ? "/my-events" : "/"} className="flex items-center gap-1.5 text-2xl font-extrabold text-gray-900">
+            <span className="text-brand-600">●</span> Yamily
           </a>
           
           {/* Navigation Links - Changes based on login state */}
@@ -64,7 +64,7 @@ export default function Navbar() {
                 </a>
                 <a 
                   href="/register" 
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
+                  className="bg-brand-600 text-white px-4 py-2 rounded-lg hover:bg-brand-700 font-semibold"
                 >
                   Sign Up
                 </a>

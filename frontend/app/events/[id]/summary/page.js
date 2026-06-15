@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { API_URL } from '@/app/lib/api'
 import Link from 'next/link'
 import SupportSection from '@/app/components/SupportSection'
+import Rating from '@/app/components/ui/Rating'
 
 export default function EventSummaryPage() {
   const params = useParams()
@@ -54,7 +55,7 @@ export default function EventSummaryPage() {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
         <div className="text-center">
           <p className="text-gray-700 text-lg mb-4">{error || 'Event not found'}</p>
-          <Link href="/my-events" className="text-blue-600 hover:text-blue-700">
+          <Link href="/my-events" className="text-brand-600 hover:text-brand-700">
             Go to My Events
           </Link>
         </div>
@@ -65,22 +66,22 @@ export default function EventSummaryPage() {
   // Full, literal class strings so Tailwind can detect them at build time
   // (dynamic `bg-${color}-600` strings are never compiled and render unstyled).
   const categoryColors = [
-    { bar: 'bg-blue-600', bg: 'bg-blue-50', text: 'text-blue-600' },
-    { bar: 'bg-purple-600', bg: 'bg-purple-50', text: 'text-purple-600' },
+    { bar: 'bg-brand-600', bg: 'bg-brand-50', text: 'text-brand-600' },
+    { bar: 'bg-brand-600', bg: 'bg-brand-50', text: 'text-brand-600' },
     { bar: 'bg-green-600', bg: 'bg-green-50', text: 'text-green-600' },
     { bar: 'bg-orange-600', bg: 'bg-orange-50', text: 'text-orange-600' },
-    { bar: 'bg-pink-600', bg: 'bg-pink-50', text: 'text-pink-600' },
+    { bar: 'bg-brand-600', bg: 'bg-brand-50', text: 'text-brand-600' },
     { bar: 'bg-indigo-600', bg: 'bg-indigo-50', text: 'text-indigo-600' },
     { bar: 'bg-red-600', bg: 'bg-red-50', text: 'text-red-600' },
     { bar: 'bg-yellow-600', bg: 'bg-yellow-50', text: 'text-yellow-600' },
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-brand-50 to-brand-50">
       {/* Header */}
       <div className="bg-white shadow-sm border-b border-gray-200 mb-8">
         <div className="max-w-5xl mx-auto px-4 py-6">
-          <Link href="/my-events" className="text-blue-600 hover:text-blue-700 text-sm mb-2 inline-block">
+          <Link href="/my-events" className="text-brand-600 hover:text-brand-700 text-sm mb-2 inline-block">
             ← Back to My Events
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -95,11 +96,11 @@ export default function EventSummaryPage() {
       <div className="max-w-5xl mx-auto px-4 pb-12">
         {/* FOMO Message */}
         {event.status === 'ended' && (
-          <div className="bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl p-6 mb-8 text-center shadow-lg">
+          <div className="bg-gradient-to-r from-brand-600 to-brand-600 text-white rounded-xl p-6 mb-8 text-center shadow-lg">
             <p className="text-xl font-bold mb-2">
               You missed out! 🎉
             </p>
-            <p className="text-purple-100">
+            <p className="text-brand-100">
               Here's what happened at {event.event_name}
             </p>
           </div>
@@ -108,7 +109,7 @@ export default function EventSummaryPage() {
         {/* Key Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <div className="text-3xl font-bold text-blue-600 mb-1">
+            <div className="text-3xl font-bold text-brand-600 mb-1">
               {summary.total_attendees}
             </div>
             <div className="text-sm text-gray-600">
@@ -117,7 +118,7 @@ export default function EventSummaryPage() {
           </div>
 
           <div className="bg-white rounded-lg shadow-md p-6 text-center">
-            <div className="text-3xl font-bold text-purple-600 mb-1">
+            <div className="text-3xl font-bold text-brand-600 mb-1">
               {summary.total_reviews}
             </div>
             <div className="text-sm text-gray-600">
@@ -210,7 +211,7 @@ export default function EventSummaryPage() {
               {summary.reviews.map(review => (
                 <div key={review.id} className="border-b border-gray-200 pb-6 last:border-0 last:pb-0">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-500 flex items-center justify-center text-white font-bold">
                       {review.display_name?.charAt(0).toUpperCase() || '?'}
                     </div>
                     <div>
@@ -230,8 +231,8 @@ export default function EventSummaryPage() {
                       return (
                         <div key={categoryName} className={`text-center py-2 ${color.bg} rounded`}>
                           <div className="text-xs text-gray-600 mb-1">{categoryName}</div>
-                          <div className={`font-bold ${color.text}`} aria-label={`${rating} out of 5`}>
-                            {'⭐'.repeat(rating)}
+                          <div className="flex justify-center">
+                            <Rating value={rating} size="sm" />
                           </div>
                         </div>
                       )
@@ -260,9 +261,9 @@ export default function EventSummaryPage() {
             </h2>
             <div className="space-y-4">
               {summary.comments.map(comment => (
-                <div key={comment.id} className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-4">
+                <div key={comment.id} className="bg-gradient-to-br from-brand-50 to-brand-50 rounded-lg p-4">
                   <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold flex-shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brand-500 to-brand-500 flex items-center justify-center text-white font-bold flex-shrink-0">
                       {comment.display_name?.charAt(0).toUpperCase() || '?'}
                     </div>
                     <div className="flex-1">
@@ -293,16 +294,16 @@ export default function EventSummaryPage() {
         )}
 
         {/* CTA */}
-        <div className="mt-12 text-center bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-8 text-white">
+        <div className="mt-12 text-center bg-gradient-to-r from-brand-600 to-brand-600 rounded-xl p-8 text-white">
           <h3 className="text-2xl font-bold mb-3">
             Don't miss the next one!
           </h3>
-          <p className="text-blue-100 mb-6">
+          <p className="text-brand-100 mb-6">
             Join Yamily to rate and review your own gatherings
           </p>
           <Link
             href="/register"
-            className="inline-block px-8 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+            className="inline-block px-8 py-3 bg-white text-brand-600 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
           >
             Get Started Free
           </Link>

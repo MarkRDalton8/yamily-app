@@ -226,35 +226,34 @@ export default function SubmitReview() {
               }
 
               return (
-                <div key={category.id} className="mb-4">
-                  <label className="block text-gray-700 mb-2">
-                    {category.category_emoji && `${category.category_emoji} `}
-                    {category.category_name}: {currentRating} ⭐
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="5"
-                    value={currentRating}
-                    onChange={(e) => setFormData({
-                      ...formData,
-                      ratings: {
-                        ...formData.ratings,
-                        [category.category_name]: parseInt(e.target.value)
-                      }
-                    })}
-                    className="w-full"
-                  />
-                  <div className="flex justify-between text-xs text-gray-500">
-                    <span>1 - {scaleLabels["1"]}</span>
-                    <span>5 - {scaleLabels["5"]}</span>
+                <div key={category.id} className="mb-5">
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-gray-800 font-medium">
+                      {category.category_emoji && `${category.category_emoji} `}{category.category_name}
+                    </label>
+                    <span className="text-sm font-medium text-brand-600">{scaleLabels[String(currentRating)]}</span>
                   </div>
-                  {/* Show current rating label */}
-                  {currentRating > 0 && (
-                    <div className="mt-2 text-sm font-medium text-blue-600 text-center">
-                      {scaleLabels[String(currentRating)]}
-                    </div>
-                  )}
+                  <div className="flex gap-2" role="radiogroup" aria-label={category.category_name}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        aria-label={`${n} - ${scaleLabels[String(n)] || n}`}
+                        aria-pressed={n <= currentRating}
+                        onClick={() => setFormData({
+                          ...formData,
+                          ratings: { ...formData.ratings, [category.category_name]: n }
+                        })}
+                        className={`text-3xl leading-none transition-transform hover:scale-110 ${n <= currentRating ? 'text-brand-600' : 'text-gray-300'}`}
+                      >
+                        ●
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>{scaleLabels["1"]}</span>
+                    <span>{scaleLabels["5"]}</span>
+                  </div>
                 </div>
               )
             })}
@@ -267,7 +266,7 @@ export default function SubmitReview() {
               required
               rows="6"
               placeholder="Share your experience... What stood out? Any highlights or lowlights?"
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
+              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-gray-500 text-gray-900"
               value={formData.review_text}
               onChange={(e) => setFormData({...formData, review_text: e.target.value})}
             />
@@ -279,7 +278,7 @@ export default function SubmitReview() {
             <textarea
               rows="3"
               placeholder="Any specific moments that stood out? Uncle Bob's toast? The dog that crashed the party?"
-              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
+              className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-gray-500 text-gray-900"
               value={formData.memorable_moments}
               onChange={(e) => setFormData({...formData, memorable_moments: e.target.value})}
             />
@@ -296,7 +295,7 @@ export default function SubmitReview() {
               <input
                 type="text"
                 placeholder="e.g., Fondue Fail, Great Music"
-                className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900"
+                className="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-gray-500 text-gray-900"
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyPress={(e) => {
@@ -321,13 +320,13 @@ export default function SubmitReview() {
                 {formData.tags.map((tag, index) => (
                   <span
                     key={index}
-                    className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm flex items-center gap-2"
+                    className="bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm flex items-center gap-2"
                   >
                     {tag}
                     <button
                       type="button"
                       onClick={() => removeTag(tag)}
-                      className="text-blue-600 hover:text-blue-800 font-bold"
+                      className="text-brand-600 hover:text-brand-700 font-bold"
                     >
                       ×
                     </button>
@@ -341,7 +340,7 @@ export default function SubmitReview() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-semibold text-lg"
+            className="w-full bg-brand-600 text-white py-3 rounded-lg hover:bg-brand-700 disabled:bg-gray-400 font-semibold text-lg"
           >
             {loading ? 'Submitting Review...' : 'Submit Review'}
           </button>
