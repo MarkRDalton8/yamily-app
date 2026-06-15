@@ -2,44 +2,50 @@
 
 import { useEffect, useState } from 'react'
 
+// Once dismissed, stay quiet for this long before offering again.
+const DISMISS_KEY = 'yamily_install_dismissed_until'
+const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000 // 14 days
+
+function isSnoozed() {
+  if (typeof window === 'undefined') return true
+  const until = Number(localStorage.getItem(DISMISS_KEY) || 0)
+  return Date.now() < until
+}
+
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
   const [showPrompt, setShowPrompt] = useState(false)
 
   useEffect(() => {
-    // Listen for the beforeinstallprompt event
+    // Respect a prior dismissal — don't re-show on every page load.
+    if (isSnoozed()) return
+
     const handler = (e) => {
-      // Prevent the mini-infobar from appearing on mobile
       e.preventDefault()
-      // Save the event so it can be triggered later
       setDeferredPrompt(e)
-      // Show the install button
       setShowPrompt(true)
     }
 
     window.addEventListener('beforeinstallprompt', handler)
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler)
-    }
+    return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
+
+  const snooze = () => {
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now() + SNOOZE_MS)) } catch {}
+  }
 
   const handleInstall = async () => {
     if (!deferredPrompt) return
-
-    // Show the install prompt
     deferredPrompt.prompt()
-
-    // Wait for the user to respond to the prompt
-    const { outcome } = await deferredPrompt.userChoice
-
-    // Clear the deferred prompt
+    await deferredPrompt.userChoice
     setDeferredPrompt(null)
     setShowPrompt(false)
+    snooze() // installed or not, stop nagging
   }
 
   const handleDismiss = () => {
     setShowPrompt(false)
+    snooze()
   }
 
   // Don't show if already installed or prompt not available

@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { API_URL } from '@/app/lib/api'
+import Navbar from '@/app/components/Navbar'
 
 export default function AdminFeedbackPage() {
   const router = useRouter()
@@ -52,15 +53,17 @@ export default function AdminFeedbackPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
         <Spinner label="Loading feedback..." />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-6xl mx-auto px-4">
+    <div className="min-h-screen bg-gray-50">
+      <Navbar />
+      <div className="max-w-6xl mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold text-gray-900 mb-8">
           User Feedback
         </h1>

@@ -23,6 +23,7 @@ export function setAuth(data) {
   localStorage.setItem(
     'user',
     JSON.stringify({
+      id: data.user_id, // app reads `user.id` (host/ownership checks); keep both
       user_id: data.user_id,
       email: data.email,
       name: data.name,

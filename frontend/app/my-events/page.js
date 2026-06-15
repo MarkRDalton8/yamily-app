@@ -122,6 +122,35 @@ export default function MyEvents() {
     })
   }
 
+  // FUNCTION - Delete an event (host only)
+  const handleDeleteEvent = async (eventId, title) => {
+    if (!confirm(`Delete "${title}"? This permanently removes the event and its comments. This cannot be undone.`)) return
+    try {
+      const token = localStorage.getItem('token')
+      const response = await fetch(`${API_URL}/events/${eventId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      })
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.detail || 'Failed to delete event')
+      }
+      setHostedEvents((prev) => prev.filter((e) => e.id !== eventId))
+      setJoinedEvents((prev) => prev.filter((e) => e.id !== eventId))
+      toast.success('Event deleted')
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
+
+  // Status badge styling per event lifecycle state
+  const STATUS_BADGE = {
+    upcoming: { label: 'Not started', cls: 'bg-gray-100 text-gray-700' },
+    live: { label: 'In progress', cls: 'bg-green-100 text-green-700' },
+    ended: { label: 'Ended', cls: 'bg-purple-100 text-purple-700' },
+  }
+  const statusBadge = (status) => STATUS_BADGE[status] || STATUS_BADGE.upcoming
+
   // If not logged in yet, show nothing (will redirect)
   if (!user) {
     return null
@@ -194,13 +223,18 @@ export default function MyEvents() {
                       className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer border-2 border-transparent hover:border-blue-200"
                     >
                       {/* Header with title and badge */}
-                      <div className="flex justify-between items-start mb-3">
+                      <div className="flex justify-between items-start mb-3 gap-2">
                         <h3 className="text-xl font-bold text-gray-800 hover:text-blue-600 transition-colors">
                           {event.title}
                         </h3>
-                        <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
-                          Hosting
-                        </span>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          <span className="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-medium">
+                            Hosting
+                          </span>
+                          <span className={`text-xs px-3 py-1 rounded-full font-medium ${statusBadge(event.status).cls}`}>
+                            {statusBadge(event.status).label}
+                          </span>
+                        </div>
                       </div>
 
                       {/* Event date */}
@@ -257,13 +291,21 @@ export default function MyEvents() {
                         </div>
                       </div>
 
-                      {/* Action button */}
-                      <div onClick={(e) => e.stopPropagation()}>
+                      {/* Action buttons */}
+                      <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                         <button
                           onClick={() => router.push(`/events/${event.id}`)}
-                          className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 font-semibold transition-all shadow-md hover:shadow-lg"
+                          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 rounded-lg hover:from-blue-700 hover:to-blue-800 font-semibold transition-all shadow-md hover:shadow-lg"
                         >
                           View Event Details →
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEvent(event.id, event.title)}
+                          aria-label={`Delete ${event.title}`}
+                          title="Delete event"
+                          className="px-4 py-3 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-semibold transition-colors"
+                        >
+                          🗑 Delete
                         </button>
                       </div>
                     </div>
