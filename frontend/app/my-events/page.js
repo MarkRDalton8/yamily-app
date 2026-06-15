@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Navbar from '../components/Navbar'
 import { API_URL } from '../lib/api'
+import { statusBadge } from '../lib/eventStatus'
 
 export default function MyEvents() {
   // ROUTING - Navigate between pages
@@ -142,14 +143,6 @@ export default function MyEvents() {
       toast.error(err.message)
     }
   }
-
-  // Status badge styling per event lifecycle state
-  const STATUS_BADGE = {
-    upcoming: { label: 'Not started', cls: 'bg-gray-100 text-gray-700' },
-    live: { label: 'In progress', cls: 'bg-green-100 text-green-700' },
-    ended: { label: 'Ended', cls: 'bg-purple-100 text-purple-700' },
-  }
-  const statusBadge = (status) => STATUS_BADGE[status] || STATUS_BADGE.upcoming
 
   // If not logged in yet, show nothing (will redirect)
   if (!user) {

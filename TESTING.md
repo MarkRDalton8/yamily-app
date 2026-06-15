@@ -11,12 +11,24 @@ Covers: auth/token expiry & secret rotation, DB-path fix, admin gating, AI-job
 cron-secret, unique constraints, event lifecycle, reviews, votes, comments,
 feedback, summary, and AI-review (mocked LLM). Uses an in-memory SQLite per test.
 
-## Frontend (Vitest + React Testing Library) — 10 tests
+## Frontend (Vitest + React Testing Library) — 14 tests
 ```bash
 cd frontend
-npm test            # vitest run
+npm test            # vitest run  (use CI=true for clean non-interactive output)
 ```
-Covers: `lib/api` auth helpers, `Spinner`, and `SupportSection` (donations).
+Covers: `lib/api` auth helpers, `lib/eventStatus` status-badge mapping, `Spinner`,
+and `SupportSection` (donations).
+
+## End-to-end (Playwright) — 3 flows
+Requires both dev servers running (backend `uvicorn app.main:app` on :8000,
+frontend `npm run dev` on :3000):
+```bash
+cd frontend
+npm run test:e2e    # playwright test
+```
+Covers: homepage donate section; register-as-host → create event via the 4-step
+wizard → Start Event control; login error handling. Run under Node 20 (see below).
+Note: not wired into CI yet (needs orchestrated servers + a seeded DB); run locally.
 
 > ⚠️ **Node version:** Vitest's jsdom environment does **not** initialize on
 > Node 26 (newer than Vitest supports). Use **Node 20** for `npm test`
