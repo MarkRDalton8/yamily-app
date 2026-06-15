@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Brand design tokens — change these once to re-skin the whole app.
+   Exposes utilities like bg-brand-600, text-brand-700, ring-brand-500, etc.
+   Tripadvisor-style teal. */
+@theme {
+  --color-brand-50: #e6f7f0;
+  --color-brand-100: #c3ebd9;
+  --color-brand-200: #8fdcbd;
+  --color-brand-500: #00b878;
+  --color-brand-600: #00aa6c;
+  --color-brand-700: #008055;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
