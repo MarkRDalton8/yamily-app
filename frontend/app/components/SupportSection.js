@@ -18,7 +18,7 @@ export default function SupportSection({ variant = 'full' }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Support Yamily on Ko-fi"
-          className="inline-block bg-pink-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-pink-700 transition-colors"
+          className="inline-block bg-brand-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-brand-700 transition-colors"
         >
           ☕ Buy us a coffee
         </a>
@@ -29,7 +29,7 @@ export default function SupportSection({ variant = 'full' }) {
   // Full variant for the homepage
   return (
     <section className="max-w-3xl mx-auto my-16 px-4">
-      <div className="rounded-2xl border border-pink-100 bg-gradient-to-br from-pink-50 to-purple-50 p-8 text-center">
+      <div className="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50 to-brand-50 p-8 text-center">
         <div className="text-4xl mb-3" aria-hidden="true">🦃</div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2">
           Cheaper Than Family Therapy
@@ -44,7 +44,7 @@ export default function SupportSection({ variant = 'full' }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Support Yamily on Ko-fi"
-          className="inline-block bg-pink-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-pink-700 transition-colors"
+          className="inline-block bg-brand-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-700 transition-colors"
         >
           ☕ Support Yamily
         </a>

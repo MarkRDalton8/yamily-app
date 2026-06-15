@@ -5,7 +5,7 @@ export default function WelcomeScreen({ onSelect }) {
   const router = useRouter()
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-brand-50 to-brand-50 flex items-center justify-center px-4">
       <div className="max-w-4xl w-full">
         <h1 className="text-4xl font-bold text-center mb-2">🎉 Welcome to Yamily!</h1>
         <p className="text-center text-gray-600 mb-12">What brings you here?</p>
@@ -14,7 +14,7 @@ export default function WelcomeScreen({ onSelect }) {
           {/* Host Option */}
           <button
             onClick={() => onSelect('host')}
-            className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all hover:scale-105 text-left border-2 border-transparent hover:border-blue-500"
+            className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all hover:scale-105 text-left border-2 border-transparent hover:border-brand-500"
           >
             <div className="text-5xl mb-4">🎈</div>
             <h2 className="text-2xl font-bold mb-3">I'm Hosting Events</h2>
@@ -27,7 +27,7 @@ export default function WelcomeScreen({ onSelect }) {
               <li>✓ Customize rating categories</li>
               <li>✓ See event analytics</li>
             </ul>
-            <div className="mt-6 text-blue-600 font-semibold">
+            <div className="mt-6 text-brand-600 font-semibold">
               Get Started as Host →
             </div>
           </button>
@@ -35,7 +35,7 @@ export default function WelcomeScreen({ onSelect }) {
           {/* Attendee Option */}
           <button
             onClick={() => onSelect('attendee')}
-            className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all hover:scale-105 text-left border-2 border-transparent hover:border-purple-500"
+            className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all hover:scale-105 text-left border-2 border-transparent hover:border-brand-500"
           >
             <div className="text-5xl mb-4">🎊</div>
             <h2 className="text-2xl font-bold mb-3">I'm Attending Events</h2>
@@ -48,7 +48,7 @@ export default function WelcomeScreen({ onSelect }) {
               <li>✓ Live event commentary</li>
               <li>✓ Vote on reviews</li>
             </ul>
-            <div className="mt-6 text-purple-600 font-semibold">
+            <div className="mt-6 text-brand-600 font-semibold">
               Browse Events →
             </div>
           </button>

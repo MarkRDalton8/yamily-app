@@ -115,7 +115,7 @@ function LoginForm() {
               <input
                 type="email"
                 required
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                 value={formData.username}
                 onChange={(e) => setFormData({...formData, username: e.target.value})}
               />
@@ -126,7 +126,7 @@ function LoginForm() {
               <input
                 type="password"
                 required
-                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+                className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 text-gray-900"
                 value={formData.password}
                 onChange={(e) => setFormData({...formData, password: e.target.value})}
               />
@@ -139,7 +139,7 @@ function LoginForm() {
 
           <p className="text-center mt-4 text-gray-700">
             Don't have an account?{' '}
-            <a href="/register" className="text-blue-600 hover:underline">
+            <a href="/register" className="text-brand-600 hover:underline">
               Sign Up
             </a>
           </p>

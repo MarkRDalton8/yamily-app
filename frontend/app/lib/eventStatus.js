@@ -2,7 +2,7 @@
 export const STATUS_BADGE = {
   upcoming: { label: 'Not started', cls: 'bg-gray-100 text-gray-700' },
   live: { label: 'In progress', cls: 'bg-green-100 text-green-700' },
-  ended: { label: 'Ended', cls: 'bg-purple-100 text-purple-700' },
+  ended: { label: 'Ended', cls: 'bg-slate-100 text-slate-700' },
 }
 
 // Unknown/missing status falls back to "Not started".

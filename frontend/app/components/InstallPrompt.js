@@ -52,24 +52,24 @@ export default function InstallPrompt() {
   if (!showPrompt) return null
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg shadow-xl p-4 z-50 animate-slide-up">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm bg-gradient-to-r from-brand-600 to-brand-600 text-white rounded-lg shadow-xl p-4 z-50 animate-slide-up">
       <div className="flex items-start gap-3">
         <div className="text-2xl">🎉</div>
         <div className="flex-1">
           <h3 className="font-bold mb-1">Install Yamily</h3>
-          <p className="text-sm text-blue-100 mb-3">
+          <p className="text-sm text-brand-100 mb-3">
             Add to your home screen for quick access!
           </p>
           <div className="flex gap-2">
             <button
               onClick={handleInstall}
-              className="px-4 py-2 bg-white text-blue-600 rounded-lg font-medium text-sm hover:bg-gray-100 transition-colors"
+              className="px-4 py-2 bg-white text-brand-600 rounded-lg font-medium text-sm hover:bg-gray-100 transition-colors"
             >
               Install
             </button>
             <button
               onClick={handleDismiss}
-              className="px-4 py-2 bg-blue-700 text-white rounded-lg font-medium text-sm hover:bg-blue-800 transition-colors"
+              className="px-4 py-2 bg-brand-700 text-white rounded-lg font-medium text-sm hover:bg-brand-700 transition-colors"
             >
               Not Now
             </button>

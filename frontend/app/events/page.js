@@ -150,7 +150,7 @@ export default function Events() {
 
   if (!user) return null
 
-  const inputCls = 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500 text-gray-900'
+  const inputCls = 'w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-gray-500 text-gray-900'
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -169,12 +169,12 @@ export default function Events() {
               <li key={label} className="flex items-center flex-1 last:flex-none">
                 <div className="flex flex-col items-center">
                   <div className={`h-9 w-9 rounded-full flex items-center justify-center text-sm font-semibold
-                    ${done ? 'bg-blue-600 text-white' : active ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-gray-200 text-gray-500'}`}>
+                    ${done ? 'bg-brand-600 text-white' : active ? 'bg-brand-600 text-white ring-4 ring-brand-100' : 'bg-gray-200 text-gray-500'}`}>
                     {done ? '✓' : n}
                   </div>
-                  <span className={`mt-1 text-xs ${active ? 'text-blue-700 font-semibold' : 'text-gray-500'}`}>{label}</span>
+                  <span className={`mt-1 text-xs ${active ? 'text-brand-700 font-semibold' : 'text-gray-500'}`}>{label}</span>
                 </div>
-                {n < STEPS.length && <div className={`flex-1 h-0.5 mx-2 ${done ? 'bg-blue-600' : 'bg-gray-200'}`} />}
+                {n < STEPS.length && <div className={`flex-1 h-0.5 mx-2 ${done ? 'bg-brand-600' : 'bg-gray-200'}`} />}
               </li>
             )
           })}
@@ -216,9 +216,9 @@ export default function Events() {
                 {formData.expected_guests.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {formData.expected_guests.map((guest, index) => (
-                      <span key={index} className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
+                      <span key={index} className="inline-flex items-center gap-2 bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm">
                         {guest}
-                        <button type="button" onClick={() => handleRemoveGuest(index)} className="text-blue-600 hover:text-blue-800 font-bold" aria-label={`Remove ${guest}`}>×</button>
+                        <button type="button" onClick={() => handleRemoveGuest(index)} className="text-brand-600 hover:text-brand-700 font-bold" aria-label={`Remove ${guest}`}>×</button>
                       </span>
                     ))}
                   </div>
@@ -231,7 +231,7 @@ export default function Events() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
                   {PERSONAS.map(p => (
                     <button type="button" key={p.type} onClick={() => setAiPersonaType(p.type)}
-                      className={`text-left rounded-lg border p-3 transition-colors ${aiPersonaType === p.type ? 'border-purple-500 bg-purple-50 ring-2 ring-purple-200' : 'border-gray-200 hover:border-purple-300'}`}>
+                      className={`text-left rounded-lg border p-3 transition-colors ${aiPersonaType === p.type ? 'border-brand-500 bg-brand-50 ring-2 ring-brand-200' : 'border-gray-200 hover:border-brand-200'}`}>
                       <div className="text-xl">{p.emoji}</div>
                       <div className="text-sm font-semibold text-gray-900">{p.label}</div>
                       <div className="text-xs text-gray-500">{p.blurb}</div>
@@ -242,14 +242,14 @@ export default function Events() {
                   <input type="text" placeholder="Name them, e.g. Aunt Susan" className={inputCls}
                     value={aiPersonaName} onChange={(e) => setAiPersonaName(e.target.value)} />
                   <button type="button" onClick={handleAddAIGuest} disabled={!aiPersonaName.trim()}
-                    className="px-4 py-2 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed whitespace-nowrap">Invite</button>
+                    className="px-4 py-2 bg-brand-600 text-white font-semibold rounded-lg hover:bg-brand-700 disabled:bg-gray-300 disabled:cursor-not-allowed whitespace-nowrap">Invite</button>
                 </div>
                 {formData.ai_guests.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">
                     {formData.ai_guests.map((aiGuest, index) => (
-                      <span key={index} className="inline-flex items-center gap-2 bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm">
+                      <span key={index} className="inline-flex items-center gap-2 bg-brand-100 text-brand-700 px-3 py-1 rounded-full text-sm">
                         🤖 {aiGuest.ai_persona_name} ({aiGuest.ai_persona_type})
-                        <button type="button" onClick={() => handleRemoveAIGuest(index)} className="text-purple-600 hover:text-purple-800 font-bold" aria-label="Remove AI guest">×</button>
+                        <button type="button" onClick={() => handleRemoveAIGuest(index)} className="text-brand-600 hover:text-brand-700 font-bold" aria-label="Remove AI guest">×</button>
                       </span>
                     ))}
                   </div>
@@ -277,7 +277,7 @@ export default function Events() {
                       )}
                     </div>
                     <details className="mt-2">
-                      <summary className="text-sm font-medium text-gray-600 cursor-pointer hover:text-blue-600">Customize 1–5 labels</summary>
+                      <summary className="text-sm font-medium text-gray-600 cursor-pointer hover:text-brand-600">Customize 1–5 labels</summary>
                       <div className="mt-2 space-y-2 pl-2">
                         {[1, 2, 3, 4, 5].map(level => (
                           <div key={level} className="flex items-center gap-2">
@@ -285,7 +285,7 @@ export default function Events() {
                             <input type="text" value={cat.scale_labels?.[String(level)] || ''}
                               onChange={(e) => handleUpdateCategoryScale(index, String(level), e.target.value)}
                               placeholder={['Terrible', 'Poor', 'Good', 'Great', 'Amazing'][level - 1]}
-                              className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                              className="flex-1 px-3 py-1.5 border border-gray-300 rounded text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
                           </div>
                         ))}
                       </div>
@@ -344,10 +344,10 @@ export default function Events() {
               className="px-5 py-2.5 rounded-lg font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-0 disabled:cursor-default">← Back</button>
             {step < 4 ? (
               <button type="button" onClick={next}
-                className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Next →</button>
+                className="px-6 py-2.5 bg-brand-600 text-white rounded-lg font-semibold hover:bg-brand-700">Next →</button>
             ) : (
               <button type="button" onClick={handleCreateEvent} disabled={loading}
-                className="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400">
+                className="px-6 py-2.5 bg-brand-600 text-white rounded-lg font-semibold hover:bg-brand-700 disabled:bg-gray-400">
                 {loading ? 'Creating…' : 'Create event 🎉'}
               </button>
             )}

@@ -25,8 +25,8 @@ export default function JoinPage() {
         <p className="text-gray-700 mb-6">
           The link looks like: <code className="bg-gray-200 px-2 py-1 rounded">yamily.app/join/X7K9M2A4</code>
         </p>
-        <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg mb-6">
-          <p className="text-blue-800 font-semibold mb-2">How it works:</p>
+        <div className="bg-brand-50 border border-brand-200 p-6 rounded-lg mb-6">
+          <p className="text-brand-700 font-semibold mb-2">How it works:</p>
           <ol className="text-left text-gray-900 space-y-2">
             <li>1. Host creates an event and gets a unique invite link</li>
             <li>2. Host shares the link with you via text or email</li>
@@ -50,13 +50,13 @@ export default function JoinPage() {
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
               placeholder="Enter code (e.g., X7K9M2A4)"
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-lg text-center sm:text-left text-gray-900 placeholder:text-gray-500 text-gray-900"
+              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono text-lg text-center sm:text-left text-gray-900 placeholder:text-gray-500 text-gray-900"
               maxLength={8}
             />
             <button
               type="submit"
               disabled={inviteCode.length !== 8}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium transition-colors whitespace-nowrap"
+              className="px-6 py-3 bg-brand-600 text-white rounded-lg hover:bg-brand-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium transition-colors whitespace-nowrap"
             >
               Join Event
             </button>
